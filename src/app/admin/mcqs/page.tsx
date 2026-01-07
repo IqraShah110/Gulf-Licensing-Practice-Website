@@ -1,18 +1,27 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Search, Plus, Edit2, Trash2, X } from 'lucide-react';
+import { Search, Plus, Edit2, Trash2, X, Sparkles } from 'lucide-react';
+import Link from 'next/link';
+
+interface Appearance {
+  year: number;
+  month: number;
+}
 
 interface MCQ {
   _id?: string;
-  id?: number;
+  id?: string;
   question: string;
   options: string[];
   correctOption: number;
   explanation: string;
   subject: string;
-  year: number;
-  month: number;
+  appearances: Appearance[];
+  hash?: string;
+  // Legacy fields for backward compatibility
+  year?: number;
+  month?: number;
 }
 
 const SUBJECTS = ['Medicine', 'Surgery', 'Pediatrics', 'Gynae'];
@@ -31,14 +40,17 @@ export default function MCQsManagerPage() {
   const [viewingMcq, setViewingMcq] = useState<MCQ | null>(null);
   const [editingMcq, setEditingMcq] = useState<MCQ | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [formData, setFormData] = useState<MCQ>({
+  const [selectedMcqs, setSelectedMcqs] = useState<Set<string>>(new Set());
+  const [bulkDeleting, setBulkDeleting] = useState(false);
+  const [mcqCache, setMcqCache] = useState<Map<string, MCQ>>(new Map());
+  const [loadingMcqId, setLoadingMcqId] = useState<string | null>(null);
+  const [formData, setFormData] = useState<Omit<MCQ, '_id' | 'hash'>>({
     question: '',
     options: ['', ''],
     correctOption: 0,
     explanation: '',
     subject: 'Medicine',
-    year: new Date().getFullYear(),
-    month: new Date().getMonth() + 1,
+    appearances: [{ year: new Date().getFullYear(), month: new Date().getMonth() + 1 }],
   });
 
   useEffect(() => {
@@ -86,8 +98,7 @@ export default function MCQsManagerPage() {
       correctOption: 0,
       explanation: '',
       subject: 'Medicine',
-      year: new Date().getFullYear(),
-      month: new Date().getMonth() + 1,
+      appearances: [{ year: new Date().getFullYear(), month: new Date().getMonth() + 1 }],
     });
     setModalOpen(true);
   };
@@ -106,16 +117,34 @@ export default function MCQsManagerPage() {
     }
   };
 
-  const openEditModal = (mcq: MCQ) => {
-    setEditingMcq(mcq);
+  const addAppearance = () => {
+    const newAppearance = { year: new Date().getFullYear(), month: new Date().getMonth() + 1 };
+    setFormData({ ...formData, appearances: [...formData.appearances, newAppearance] });
+  };
+
+  const updateAppearance = (idx: number, field: 'year' | 'month', value: number) => {
+    const newAppearances = [...formData.appearances];
+    newAppearances[idx] = { ...newAppearances[idx], [field]: value };
+    setFormData({ ...formData, appearances: newAppearances });
+  };
+
+  const removeAppearance = (idx: number) => {
+    if (formData.appearances.length > 1) {
+      const newAppearances = formData.appearances.filter((_, i) => i !== idx);
+      setFormData({ ...formData, appearances: newAppearances });
+    }
+  };
+
+  const openEditModal = async (mcq: MCQ) => {
+    const fullMcq = await fetchFullMcq(mcq);
+    setEditingMcq(fullMcq);
     setFormData({
-      question: mcq.question,
-      options: mcq.options,
-      correctOption: mcq.correctOption,
-      explanation: mcq.explanation,
-      subject: mcq.subject,
-      year: mcq.year,
-      month: mcq.month,
+      question: fullMcq.question,
+      options: fullMcq.options,
+      correctOption: fullMcq.correctOption,
+      explanation: fullMcq.explanation,
+      subject: fullMcq.subject,
+      appearances: fullMcq.appearances || (fullMcq.year && fullMcq.month ? [{ year: fullMcq.year, month: fullMcq.month }] : []),
     });
     setModalOpen(true);
   };
@@ -137,6 +166,15 @@ export default function MCQsManagerPage() {
 
       if (response.ok) {
         setModalOpen(false);
+        // Update cache if editing existing MCQ
+        if (editingMcq?._id) {
+          const updatedMcq = { ...editingMcq, ...formData };
+          setMcqCache((prev) => {
+            const next = new Map(prev);
+            next.set(editingMcq._id!, updatedMcq);
+            return next;
+          });
+        }
         fetchMcqs(searchQuery || undefined);
       }
     } catch (error) {
@@ -146,15 +184,54 @@ export default function MCQsManagerPage() {
     }
   };
 
-  const openViewModal = (mcq: MCQ) => {
-    setViewingMcq(mcq);
-    setViewModalOpen(true);
+  const fetchFullMcq = async (mcq: MCQ): Promise<MCQ> => {
+    if (!mcq._id) return mcq;
+
+    // Check cache first
+    const cached = mcqCache.get(mcq._id);
+    if (cached) return cached;
+
+    try {
+      const response = await fetch(`/api/admin/mcqs/${mcq._id}`);
+      const data = await response.json();
+      if (response.ok && data.mcq) {
+        // Cache the full MCQ
+        setMcqCache((prev) => {
+          const next = new Map(prev);
+          next.set(mcq._id!, data.mcq);
+          return next;
+        });
+        return data.mcq;
+      }
+      return mcq;
+    } catch (error) {
+      console.error('Error fetching full MCQ:', error);
+      return mcq;
+    }
   };
 
-  const handleEditFromView = () => {
+  const openViewModal = async (mcq: MCQ) => {
+    setViewingMcq(mcq);
+    setViewModalOpen(true);
+
+    if (!mcq._id) return;
+
+    const cached = mcqCache.get(mcq._id);
+    if (cached) {
+      setViewingMcq(cached);
+      return;
+    }
+
+    setLoadingMcqId(mcq._id);
+    const fullMcq = await fetchFullMcq(mcq);
+    setViewingMcq(fullMcq);
+    setLoadingMcqId(null);
+  };
+
+  const handleEditFromView = async () => {
     if (viewingMcq) {
       setViewModalOpen(false);
-      openEditModal(viewingMcq);
+      await openEditModal(viewingMcq);
     }
   };
 
@@ -196,6 +273,52 @@ export default function MCQsManagerPage() {
     }
   };
 
+  const toggleSelectMcq = (id: string) => {
+    const newSelected = new Set(selectedMcqs);
+    if (newSelected.has(id)) {
+      newSelected.delete(id);
+    } else {
+      newSelected.add(id);
+    }
+    setSelectedMcqs(newSelected);
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedMcqs.size === mcqs.length) {
+      setSelectedMcqs(new Set());
+    } else {
+      setSelectedMcqs(new Set(mcqs.map(m => m._id!)));
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (selectedMcqs.size === 0) return;
+    if (!confirm(`Are you sure you want to delete ${selectedMcqs.size} MCQs?`)) return;
+
+    setBulkDeleting(true);
+    try {
+      // Single request to delete all selected MCQs
+      const response = await fetch('/api/admin/mcqs/bulk-delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids: Array.from(selectedMcqs) }),
+      });
+
+      const data = await response.json();
+      if (response.ok) {
+        setSelectedMcqs(new Set());
+        fetchMcqs(searchQuery || undefined);
+      } else {
+        alert('Failed to delete MCQs: ' + (data.error || 'Unknown error'));
+      }
+    } catch (error) {
+      console.error('Error bulk deleting MCQs:', error);
+      alert('Failed to delete some MCQs');
+    } finally {
+      setBulkDeleting(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -204,13 +327,22 @@ export default function MCQsManagerPage() {
             <h1 className="text-4xl font-bold text-gray-900 mb-4">MCQs Manager</h1>
             <p className="text-xl text-gray-600">Add and manage practice questions</p>
           </div>
-          <button
-            onClick={openAddModal}
-            className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors shadow-lg hover:shadow-xl"
-          >
-            <Plus className="w-5 h-5" />
-            Add MCQ
-          </button>
+          <div className="flex gap-3">
+            <Link
+              href="/admin/mcqs/import"
+              className="flex items-center gap-2 px-6 py-3 bg-purple-600 text-white rounded-xl hover:bg-purple-700 transition-colors shadow-lg hover:shadow-xl"
+            >
+              <Sparkles className="w-5 h-5" />
+              AI Import
+            </Link>
+            <button
+              onClick={openAddModal}
+              className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors shadow-lg hover:shadow-xl"
+            >
+              <Plus className="w-5 h-5" />
+              Add MCQ
+            </button>
+          </div>
         </div>
 
         <form onSubmit={handleSearch} className="mb-8">
@@ -226,6 +358,22 @@ export default function MCQsManagerPage() {
           </div>
         </form>
 
+        {selectedMcqs.size > 0 && (
+          <div className="mb-6 flex items-center justify-between bg-blue-50 border border-blue-200 rounded-lg px-4 py-3">
+            <span className="text-sm font-medium text-blue-900">
+              {selectedMcqs.size} MCQ{selectedMcqs.size > 1 ? 's' : ''} selected
+            </span>
+            <button
+              onClick={handleBulkDelete}
+              disabled={bulkDeleting}
+              className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm font-medium"
+            >
+              <Trash2 className="w-4 h-4" />
+              {bulkDeleting ? 'Deleting...' : 'Delete Selected'}
+            </button>
+          </div>
+        )}
+
         {loading ? (
           <div className="text-center py-12">
             <p className="text-gray-600">Loading MCQs...</p>
@@ -237,26 +385,57 @@ export default function MCQsManagerPage() {
                 <p className="text-gray-600">No MCQs found</p>
               </div>
             ) : (
-              mcqs.map((mcq) => (
-                <div 
-                  key={mcq._id} 
-                  onClick={() => openViewModal(mcq)}
-                  className="bg-white rounded-2xl shadow-lg border border-gray-200 p-5 hover:shadow-xl transition-shadow cursor-pointer"
-                >
-                  <div className="flex items-center gap-3 mb-3">
-                    <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-medium">
-                      {mcq.subject}
-                    </span>
-                    <span className="text-sm text-gray-500">
-                      {MONTHS[mcq.month - 1]} {mcq.year}
-                    </span>
-                    {mcq.id && (
-                      <span className="text-sm text-gray-400">ID: {mcq.id}</span>
-                    )}
-                  </div>
-                  <h3 className="text-base font-semibold text-gray-900 line-clamp-2">{mcq.question}</h3>
+              <>
+                <div className="flex items-center gap-3 mb-2">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={selectedMcqs.size === mcqs.length && mcqs.length > 0}
+                      onChange={toggleSelectAll}
+                      className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                    />
+                    <span className="text-sm font-medium text-gray-700">Select All</span>
+                  </label>
                 </div>
-              ))
+                {mcqs.map((mcq) => (
+                  <div 
+                    key={mcq._id} 
+                    className="bg-white rounded-2xl shadow-lg border border-gray-200 p-5 hover:shadow-xl transition-shadow"
+                  >
+                    <div className="flex items-start gap-3">
+                      <input
+                        type="checkbox"
+                        checked={selectedMcqs.has(mcq._id!)}
+                        onChange={() => toggleSelectMcq(mcq._id!)}
+                        onClick={(e) => e.stopPropagation()}
+                        className="mt-1 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                      />
+                      <div 
+                        onClick={() => openViewModal(mcq)}
+                        className="flex-1 cursor-pointer"
+                      >
+                        <div className="flex items-center gap-3 mb-3">
+                          <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-medium">
+                            {mcq.subject}
+                          </span>
+                          <div className="flex flex-wrap gap-2">
+                            {(mcq.appearances || [{ year: mcq.year, month: mcq.month }]).map((app, idx) => (
+                              <span key={idx} className="text-sm text-gray-500">
+                                {MONTHS[(app.month || mcq.month!) - 1]} {app.year || mcq.year}
+                              </span>
+                            ))}
+                          </div>
+                          {mcq.id && (
+                            <span className="text-sm text-gray-400">ID: {typeof mcq.id === 'string' ? mcq.id.slice(0, 8) : mcq.id}</span>
+                          )}
+                        </div>
+                        <h3 className="text-base font-semibold text-gray-900 line-clamp-2">{mcq.question}</h3>
+                      </div>
+                    </div>
+                  </div>
+                ))
+                }
+              </>
             )}
           </div>
         )}
@@ -391,37 +570,57 @@ export default function MCQsManagerPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">
-                    Year *
+              <div>
+                <div className="flex justify-between items-center mb-2">
+                  <label className="block text-xs font-medium text-gray-700">
+                    Appearances * ({formData.appearances.length})
                   </label>
-                  <input
-                    type="number"
-                    value={formData.year}
-                    onChange={(e) => setFormData({ ...formData, year: parseInt(e.target.value) })}
-                    min="2000"
-                    max="2100"
-                    required
-                    className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">
-                    Month *
-                  </label>
-                  <select
-                    value={formData.month}
-                    onChange={(e) => setFormData({ ...formData, month: parseInt(e.target.value) })}
-                    className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  <button
+                    type="button"
+                    onClick={addAppearance}
+                    className="text-xs px-2 py-1 bg-green-100 text-green-700 rounded hover:bg-green-200 transition-colors"
                   >
-                    {MONTHS.map((month, idx) => (
-                      <option key={idx} value={idx + 1}>
-                        {month}
-                      </option>
-                    ))}
-                  </select>
+                    + Add Appearance
+                  </button>
+                </div>
+                <div className="space-y-2 max-h-32 overflow-y-auto">
+                  {formData.appearances.map((app, idx) => (
+                    <div key={idx} className="flex gap-2 items-center">
+                      <div className="flex-1 grid grid-cols-2 gap-2">
+                        <input
+                          type="number"
+                          value={app.year}
+                          onChange={(e) => updateAppearance(idx, 'year', parseInt(e.target.value))}
+                          min="2000"
+                          max="2100"
+                          required
+                          placeholder="Year"
+                          className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        />
+                        <select
+                          value={app.month}
+                          onChange={(e) => updateAppearance(idx, 'month', parseInt(e.target.value))}
+                          required
+                          className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        >
+                          {MONTHS.map((month, monthIdx) => (
+                            <option key={monthIdx} value={monthIdx + 1}>
+                              {month}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      {formData.appearances.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => removeAppearance(idx)}
+                          className="text-red-500 hover:text-red-700 px-2 py-1"
+                        >
+                          ×
+                        </button>
+                      )}
+                    </div>
+                  ))}
                 </div>
               </div>
 
@@ -452,13 +651,15 @@ export default function MCQsManagerPage() {
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto">
             <div className="sticky top-0 bg-white border-b border-gray-100 px-5 py-3 flex justify-between items-center">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <span className="px-2 py-0.5 bg-blue-50 text-blue-600 rounded text-xs font-medium">
                   {viewingMcq.subject}
                 </span>
-                <span className="text-xs text-gray-400">
-                  {MONTHS[viewingMcq.month - 1]} {viewingMcq.year}
-                </span>
+                {(viewingMcq.appearances || [{ year: viewingMcq.year, month: viewingMcq.month }]).map((app, idx) => (
+                  <span key={idx} className="text-xs text-gray-400">
+                    {MONTHS[(app.month || viewingMcq.month!) - 1]} {app.year || viewingMcq.year}
+                  </span>
+                ))}
               </div>
               <button
                 onClick={() => setViewModalOpen(false)}
@@ -471,33 +672,44 @@ export default function MCQsManagerPage() {
             <div className="p-5 space-y-4">
               <h3 className="text-base font-semibold text-gray-900 leading-relaxed">{viewingMcq.question}</h3>
 
-              <div className="space-y-1.5">
-                {viewingMcq.options.map((option, idx) => (
-                  <div 
-                    key={idx} 
-                    className={`flex items-start gap-2 p-2.5 rounded-lg text-sm ${
-                      idx === viewingMcq.correctOption 
-                        ? 'bg-green-50 border border-green-200' 
-                        : 'bg-gray-50'
-                    }`}
-                  >
-                    <span className="font-medium text-gray-600 mt-0.5">{String.fromCharCode(65 + idx)}.</span>
-                    <span className={idx === viewingMcq.correctOption ? 'text-green-700 font-medium flex-1' : 'text-gray-700 flex-1'}>
-                      {option}
-                    </span>
-                    {idx === viewingMcq.correctOption && (
-                      <span className="text-[10px] font-semibold text-green-600 bg-green-100 px-1.5 py-0.5 rounded">
-                        ✓
-                      </span>
-                    )}
+              {loadingMcqId === viewingMcq._id || !Array.isArray(viewingMcq.options) ? (
+                <div className="py-10">
+                  <div className="flex items-center justify-center gap-3 text-gray-600">
+                    <div className="w-6 h-6 border-2 border-gray-300 border-t-gray-600 rounded-full animate-spin" />
+                    <span className="text-sm">Loading full question…</span>
                   </div>
-                ))}
-              </div>
+                </div>
+              ) : (
+                <>
+                  <div className="space-y-1.5">
+                    {viewingMcq.options.map((option, idx) => (
+                      <div 
+                        key={idx} 
+                        className={`flex items-start gap-2 p-2.5 rounded-lg text-sm ${
+                          idx === viewingMcq.correctOption 
+                            ? 'bg-green-50 border border-green-200' 
+                            : 'bg-gray-50'
+                        }`}
+                      >
+                        <span className="font-medium text-gray-600 mt-0.5">{String.fromCharCode(65 + idx)}.</span>
+                        <span className={idx === viewingMcq.correctOption ? 'text-green-700 font-medium flex-1' : 'text-gray-700 flex-1'}>
+                          {option}
+                        </span>
+                        {idx === viewingMcq.correctOption && (
+                          <span className="text-[10px] font-semibold text-green-600 bg-green-100 px-1.5 py-0.5 rounded">
+                            ✓
+                          </span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
 
-              <div className="p-3 bg-gray-50 rounded-lg">
-                <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Explanation</p>
-                <p className="text-sm text-gray-600 leading-relaxed">{viewingMcq.explanation}</p>
-              </div>
+                  <div className="p-3 bg-gray-50 rounded-lg">
+                    <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Explanation</p>
+                    <p className="text-sm text-gray-600 leading-relaxed">{viewingMcq.explanation}</p>
+                  </div>
+                </>
+              )}
             </div>
 
             <div className="sticky bottom-0 bg-white border-t border-gray-100 px-5 py-3 flex gap-2">

@@ -45,7 +45,16 @@ export async function GET(request: NextRequest) {
     const mcqs = await mcqsCollection
       .find(query)
       .sort({ id: -1 })
-      .limit(50)
+      .limit(250)
+      .project({
+        _id: 1,
+        id: 1,
+        question: 1,
+        subject: 1,
+        appearances: 1,
+        year: 1,
+        month: 1
+      })
       .toArray();
 
     return NextResponse.json({ mcqs });

@@ -2,6 +2,7 @@ import { auth, clerkClient } from '@clerk/nextjs/server';
 import { NextRequest, NextResponse } from 'next/server';
 import { getDatabase } from '@/lib/mongodb';
 import { ObjectId } from 'mongodb';
+import { generateMCQHash } from '@/lib/mcq-utils';
 
 async function verifyAdmin(userId: string) {
   const client = await clerkClient();
@@ -27,13 +28,13 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { _id, question, options, correctOption, explanation, subject, year, month } = body;
+    const { _id, question, options, correctOption, explanation, subject, appearances } = body;
 
     if (!_id) {
       return NextResponse.json({ error: 'MCQ ID is required' }, { status: 400 });
     }
 
-    if (!question || !options || correctOption === undefined || !explanation || !subject || !year || !month) {
+    if (!question || !options || correctOption === undefined || !explanation || !subject) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
@@ -41,17 +42,30 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Options must be an array of 2-4 items' }, { status: 400 });
     }
 
+    if (!Array.isArray(appearances) || appearances.length === 0) {
+      return NextResponse.json({ error: 'Appearances array is required' }, { status: 400 });
+    }
+
     const db = await getDatabase();
     const mcqsCollection = db.collection('mcqs');
 
+    // Trim all fields
+    const trimmedQuestion = question.trim();
+    const trimmedOptions = options.map((opt: string) => opt?.trim() || '');
+    const trimmedExplanation = explanation.trim();
+    const trimmedSubject = subject.trim();
+
+    // Generate hash for updated MCQ
+    const hash = generateMCQHash(trimmedQuestion, trimmedOptions);
+
     const updateData = {
-      question,
-      options,
+      question: trimmedQuestion,
+      options: trimmedOptions,
       correctOption: parseInt(correctOption),
-      explanation,
-      subject,
-      year: parseInt(year),
-      month: parseInt(month),
+      explanation: trimmedExplanation,
+      subject: trimmedSubject,
+      appearances,
+      hash,
       updatedAt: new Date(),
     };
 

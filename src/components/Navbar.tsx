@@ -159,7 +159,7 @@ export default function Navbar() {
                 duration: 0.3,
                 ease: [0.32, 0.72, 0, 1]
               }}
-              className="fixed top-14 left-2 right-2 z-50 md:hidden"
+              className="fixed top-20 left-2 right-2 z-50 md:hidden"
             >
               <div className="bg-white/70 backdrop-blur-2xl border border-white/40 shadow-[0_8px_32px_rgba(0,0,0,0.12)] rounded-3xl overflow-hidden">
                 {/* Menu Items */}

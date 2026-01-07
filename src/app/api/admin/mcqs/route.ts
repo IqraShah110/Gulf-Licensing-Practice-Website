@@ -57,7 +57,41 @@ export async function GET(request: NextRequest) {
       })
       .toArray();
 
-    return NextResponse.json({ mcqs });
+    // Get stats
+    const totalCount = await mcqsCollection.countDocuments();
+    
+    const subjectStats = await mcqsCollection.aggregate([
+      { $group: { _id: '$subject', count: { $sum: 1 } } },
+      { $sort: { _id: 1 } }
+    ]).toArray();
+    
+    const examStats = await mcqsCollection.aggregate([
+      { $unwind: '$appearances' },
+      { 
+        $group: { 
+          _id: { 
+            year: '$appearances.year', 
+            month: '$appearances.month' 
+          },
+          count: { $sum: 1 }
+        } 
+      },
+      { $sort: { '_id.year': -1, '_id.month': -1 } }
+    ]).toArray();
+
+    const stats = {
+      total: totalCount,
+      subjects: Object.fromEntries(
+        subjectStats.map((s: any) => [s._id, s.count])
+      ),
+      exams: examStats.map((e: any) => ({
+        year: e._id.year,
+        month: e._id.month,
+        count: e.count
+      }))
+    };
+
+    return NextResponse.json({ mcqs, stats });
   } catch (error) {
     console.error('Error fetching MCQs:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });

@@ -167,17 +167,38 @@ export default function MCQsManagerPage() {
       });
 
       if (response.ok) {
-        setModalOpen(false);
-        // Update cache if editing existing MCQ
+        const data = await response.json();
+        
         if (editingMcq?._id) {
+          // Update existing MCQ in local state
           const updatedMcq = { ...editingMcq, ...formData };
+          setMcqs(prevMcqs => 
+            prevMcqs.map(m => m._id === editingMcq._id ? updatedMcq : m)
+          );
           setMcqCache((prev) => {
             const next = new Map(prev);
             next.set(editingMcq._id!, updatedMcq);
             return next;
           });
+        } else {
+          // Add new MCQ to local state
+          const newMcq = data.mcq;
+          if (newMcq) {
+            setMcqs(prevMcqs => [newMcq, ...prevMcqs]);
+            // Update stats
+            if (stats) {
+              setStats({
+                ...stats,
+                total: stats.total + 1,
+                subjects: {
+                  ...stats.subjects,
+                  [newMcq.subject]: (stats.subjects[newMcq.subject] || 0) + 1
+                }
+              });
+            }
+          }
         }
-        fetchMcqs(searchQuery || undefined);
+        setModalOpen(false);
       }
     } catch (error) {
       console.error('Error saving MCQ:', error);
@@ -250,7 +271,21 @@ export default function MCQsManagerPage() {
 
       if (response.ok) {
         setViewModalOpen(false);
-        fetchMcqs(searchQuery || undefined);
+        // Remove from local state
+        const deletedMcq = viewingMcq;
+        setMcqs(prevMcqs => prevMcqs.filter(m => m._id !== deletedMcq._id));
+        
+        // Update stats
+        if (stats) {
+          setStats({
+            ...stats,
+            total: stats.total - 1,
+            subjects: {
+              ...stats.subjects,
+              [deletedMcq.subject]: Math.max(0, (stats.subjects[deletedMcq.subject] || 0) - 1)
+            }
+          });
+        }
       }
     } catch (error) {
       console.error('Error deleting MCQ:', error);
@@ -268,7 +303,21 @@ export default function MCQsManagerPage() {
       });
 
       if (response.ok) {
-        fetchMcqs(searchQuery || undefined);
+        // Remove from local state
+        const deletedMcq = mcqs.find(m => m._id === id);
+        setMcqs(prevMcqs => prevMcqs.filter(m => m._id !== id));
+        
+        // Update stats
+        if (deletedMcq && stats) {
+          setStats({
+            ...stats,
+            total: stats.total - 1,
+            subjects: {
+              ...stats.subjects,
+              [deletedMcq.subject]: Math.max(0, (stats.subjects[deletedMcq.subject] || 0) - 1)
+            }
+          });
+        }
       }
     } catch (error) {
       console.error('Error deleting MCQ:', error);
@@ -308,8 +357,31 @@ export default function MCQsManagerPage() {
 
       const data = await response.json();
       if (response.ok) {
+        // Calculate stats updates
+        const deletedMcqs = mcqs.filter(m => selectedMcqs.has(m._id!));
+        const subjectCounts: Record<string, number> = {};
+        deletedMcqs.forEach(mcq => {
+          subjectCounts[mcq.subject] = (subjectCounts[mcq.subject] || 0) + 1;
+        });
+        
+        // Update local state
+        setMcqs(prevMcqs => prevMcqs.filter(m => !selectedMcqs.has(m._id!)));
         setSelectedMcqs(new Set());
-        fetchMcqs(searchQuery || undefined);
+        
+        // Update stats
+        if (stats) {
+          setStats({
+            ...stats,
+            total: stats.total - deletedMcqs.length,
+            subjects: {
+              ...stats.subjects,
+              ...Object.keys(subjectCounts).reduce((acc, subject) => {
+                acc[subject] = Math.max(0, (stats.subjects[subject] || 0) - subjectCounts[subject]);
+                return acc;
+              }, {} as Record<string, number>)
+            }
+          });
+        }
       } else {
         alert('Failed to delete MCQs: ' + (data.error || 'Unknown error'));
       }
@@ -322,35 +394,34 @@ export default function MCQsManagerPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 relative overflow-hidden">
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:14px_24px]"></div>
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-6">
+    <div className="min-h-screen bg-white">
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-6 sm:py-8 md:py-12">
+        <div className="mb-6 sm:mb-8">
           <Link
             href="/admin"
-            className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 mb-4 transition-colors"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm text-gray-600 hover:text-gray-900 mb-3 sm:mb-4 transition-colors"
           >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Admin
+            <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            Back to Dashboard
           </Link>
-          <div className="flex justify-between items-start">
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
             <div>
-              <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-2">MCQs Manager</h1>
-              <p className="text-gray-600">Add and manage practice questions</p>
+              <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-2 sm:mb-3">MCQs Manager</h1>
+              <p className="text-sm sm:text-base md:text-lg text-gray-600">Add and manage practice questions</p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex gap-2 sm:gap-3">
               <Link
                 href="/admin/mcqs/import"
-                className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-purple-600 to-purple-700 text-white text-sm font-medium rounded-lg hover:from-purple-700 hover:to-purple-800 transition-all shadow-md hover:shadow-lg"
+                className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gray-900 text-white text-xs sm:text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors"
               >
-                <Sparkles className="w-4 h-4" />
-                Import Only
+                <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                Import
               </Link>
               <button
                 onClick={openAddModal}
-                className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-blue-600 to-blue-700 text-white text-sm font-medium rounded-lg hover:from-blue-700 hover:to-blue-800 transition-all shadow-md hover:shadow-lg"
+                className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-blue-600 text-white text-xs sm:text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 Add MCQ
               </button>
             </div>
@@ -358,48 +429,40 @@ export default function MCQsManagerPage() {
         </div>
 
         {stats && (
-          <div className="mb-6 grid grid-cols-2 md:grid-cols-5 gap-4">
-            <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg border border-blue-200 p-4 shadow-sm">
-              <div className="text-xs font-medium text-blue-600 uppercase tracking-wide mb-1">Total</div>
-              <div className="text-2xl font-bold text-blue-900">{stats.total}</div>
+          <div className="mb-6 sm:mb-8 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
+            <div className="bg-gray-50 rounded-xl p-3 sm:p-4">
+              <div className="text-xs sm:text-sm font-medium text-gray-600 mb-1">Total</div>
+              <div className="text-xl sm:text-2xl font-bold text-gray-900">{stats.total}</div>
             </div>
-            {Object.entries(stats.subjects).map(([subject, count], idx) => {
-              const colors = [
-                { bg: 'from-purple-50 to-purple-100', border: 'border-purple-200', text: 'text-purple-600', num: 'text-purple-900' },
-                { bg: 'from-green-50 to-green-100', border: 'border-green-200', text: 'text-green-600', num: 'text-green-900' },
-                { bg: 'from-orange-50 to-orange-100', border: 'border-orange-200', text: 'text-orange-600', num: 'text-orange-900' },
-                { bg: 'from-pink-50 to-pink-100', border: 'border-pink-200', text: 'text-pink-600', num: 'text-pink-900' }
-              ][idx % 4];
-              return (
-                <div key={subject} className={`bg-gradient-to-br ${colors.bg} rounded-lg border ${colors.border} p-4 shadow-sm`}>
-                  <div className={`text-xs font-medium ${colors.text} uppercase tracking-wide mb-1`}>{subject}</div>
-                  <div className={`text-2xl font-bold ${colors.num}`}>{count as number}</div>
-                </div>
-              );
-            })}
+            {Object.entries(stats.subjects).map(([subject, count]) => (
+              <div key={subject} className="bg-gray-50 rounded-xl p-3 sm:p-4">
+                <div className="text-xs sm:text-sm font-medium text-gray-600 mb-1">{subject}</div>
+                <div className="text-xl sm:text-2xl font-bold text-gray-900">{count as number}</div>
+              </div>
+            ))}
           </div>
         )}
 
         {loading ? (
           <div className="space-y-4">
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6 animate-pulse">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4 mb-6 sm:mb-8">
               {[1, 2, 3, 4, 5].map(i => (
-                <div key={i} className="bg-white rounded-lg border border-gray-200 p-4 shadow-sm">
+                <div key={i} className="bg-gray-50 rounded-xl p-3 sm:p-4 animate-pulse">
                   <div className="h-3 bg-gray-200 rounded w-16 mb-2"></div>
-                  <div className="h-8 bg-gray-200 rounded w-12"></div>
+                  <div className="h-6 bg-gray-200 rounded w-12"></div>
                 </div>
               ))}
             </div>
             <div className="mb-6">
-              <div className="h-10 bg-white border border-gray-300 rounded w-full max-w-xl animate-pulse"></div>
+              <div className="h-10 bg-gray-100 rounded-lg sm:rounded-xl w-full max-w-xl animate-pulse"></div>
             </div>
             {[1, 2, 3, 4, 5].map(i => (
-              <div key={i} className="bg-white rounded-lg border border-gray-200 p-4 shadow-sm animate-pulse">
+              <div key={i} className="bg-white rounded-xl border border-gray-200 p-3 sm:p-4 animate-pulse">
                 <div className="flex items-start gap-3">
                   <div className="w-4 h-4 bg-gray-200 rounded mt-0.5"></div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
-                      <div className="h-5 bg-gray-200 rounded w-20"></div>
+                      <div className="h-4 bg-gray-200 rounded w-20"></div>
                       <div className="h-4 bg-gray-200 rounded w-24"></div>
                     </div>
                     <div className="h-4 bg-gray-200 rounded w-full mb-1"></div>
@@ -411,53 +474,28 @@ export default function MCQsManagerPage() {
           </div>
         ) : (
           <>
-            <form onSubmit={handleSearch} className="mb-6">
+            <form onSubmit={handleSearch} className="mb-6 sm:mb-8">
               <div className="relative max-w-xl">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                <Search className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search by question, subject, or explanation..."
-                  className="w-full pl-10 pr-4 py-2 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full pl-10 sm:pl-12 pr-3 sm:pr-4 py-2 sm:py-3 text-sm sm:text-base border border-gray-300 rounded-lg sm:rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
               </div>
             </form>
 
-            {selectedMcqs.size > 0 && (
-              <div className="mb-4 flex items-center justify-between bg-blue-50 border border-blue-200 rounded px-4 py-2.5">
-                <span className="text-sm font-medium text-blue-900">
-                  {selectedMcqs.size} MCQ{selectedMcqs.size > 1 ? 's' : ''} selected
-                </span>
-                <button
-                  onClick={handleBulkDelete}
-                  disabled={bulkDeleting}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-red-600 text-white rounded hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm font-medium"
-                >
-                  <Trash2 className="w-4 h-4" />
-                  {bulkDeleting ? 'Deleting...' : 'Delete Selected'}
-                </button>
-              </div>
-            )}
 
-          <div className="grid gap-4">
+
+          <div className="grid gap-3 sm:gap-4">
             {mcqs.length === 0 ? (
-              <div className="text-center py-12 bg-white rounded-lg border border-gray-200 shadow-sm">
-                <p className="text-gray-600">No MCQs found</p>
+              <div className="text-center py-12 bg-gray-50 rounded-xl">
+                <p className="text-sm sm:text-base text-gray-600">No MCQs found</p>
               </div>
             ) : (
               <>
-                <div className="flex items-center gap-2 mb-1">
-                  <label className="flex items-center gap-1.5 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={selectedMcqs.size === mcqs.length && mcqs.length > 0}
-                      onChange={toggleSelectAll}
-                      className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                    />
-                    <span className="text-xs font-medium text-gray-700">Select All</span>
-                  </label>
-                </div>
                 {mcqs.map((mcq) => {
                   const subjectColors = {
                     'Medicine': { bg: 'bg-blue-50', text: 'text-blue-700', border: 'border-blue-200' },
@@ -469,9 +507,9 @@ export default function MCQsManagerPage() {
                   return (
                   <div 
                     key={mcq._id} 
-                    className="bg-white rounded-lg border border-gray-200 hover:border-gray-300 hover:shadow-md transition-all shadow-sm"
+                    className="bg-white rounded-xl border border-gray-200 hover:border-gray-300 hover:shadow-lg transition-all"
                   >
-                    <div className="flex items-start gap-3 p-4">
+                    <div className="flex items-start gap-3 p-3 sm:p-4">
                       <input
                         type="checkbox"
                         checked={selectedMcqs.has(mcq._id!)}
@@ -484,12 +522,12 @@ export default function MCQsManagerPage() {
                         className="flex-1 cursor-pointer min-w-0"
                       >
                         <div className="flex items-center gap-2 mb-2 flex-wrap">
-                          <span className={`px-2.5 py-1 ${subjectColors.bg} ${subjectColors.text} border ${subjectColors.border} rounded-md text-xs font-semibold`}>
+                          <span className={`px-2 sm:px-2.5 py-0.5 sm:py-1 ${subjectColors.bg} ${subjectColors.text} border ${subjectColors.border} rounded-lg text-xs font-semibold`}>
                             {mcq.subject}
                           </span>
-                          <div className="flex flex-wrap gap-2">
+                          <div className="flex flex-wrap gap-1.5 sm:gap-2">
                             {(mcq.appearances || [{ year: mcq.year, month: mcq.month }]).map((app, idx) => (
-                              <span key={idx} className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-xs font-medium">
+                              <span key={idx} className="px-1.5 sm:px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-xs font-medium">
                                 {MONTHS[(app.month || mcq.month!) - 1]} {app.year || mcq.year}
                               </span>
                             ))}
@@ -498,7 +536,7 @@ export default function MCQsManagerPage() {
                             <span className="text-xs text-gray-400 font-mono">#{typeof mcq.id === 'string' ? mcq.id.slice(0, 8) : mcq.id}</span>
                           )}
                         </div>
-                        <h3 className="text-sm font-medium text-gray-900 line-clamp-2 leading-relaxed">{mcq.question}</h3>
+                        <h3 className="text-xs sm:text-sm font-medium text-gray-900 line-clamp-2 leading-relaxed">{mcq.question}</h3>
                       </div>
                     </div>
                   </div>
@@ -511,7 +549,39 @@ export default function MCQsManagerPage() {
           </>
         )}
       </div>
-
+      {/* Floating Selection Bar */}
+      {selectedMcqs.size > 0 && (
+        <div className="fixed bottom-3 left-0 right-0 z-50 flex justify-center px-3 pointer-events-none">
+          <div className="pointer-events-auto bg-white/70 backdrop-blur-2xl border border-white/40 shadow-[0_8px_32px_rgba(0,0,0,0.12)] rounded-full px-3 sm:px-4 md:px-6 py-2.5 sm:py-3 md:py-4 flex items-center justify-between gap-3 sm:gap-4 w-full max-w-4xl">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <span className="text-xs sm:text-sm md:text-base font-semibold text-gray-900">
+                {selectedMcqs.size} MCQ{selectedMcqs.size > 1 ? 's' : ''}
+              </span>
+              <button
+                onClick={() => {
+                  if (selectedMcqs.size === mcqs.length) {
+                    setSelectedMcqs(new Set());
+                  } else {
+                    setSelectedMcqs(new Set(mcqs.map(m => m._id!)));
+                  }
+                }}
+                className="px-2 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm text-blue-700 hover:text-blue-800 font-medium hover:bg-blue-50/80 rounded-full transition-colors"
+              >
+                {selectedMcqs.size === mcqs.length ? 'Deselect All' : 'Select All'}
+              </button>
+            </div>
+            <button
+              onClick={handleBulkDelete}
+              disabled={bulkDeleting}
+              className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 md:px-5 py-1.5 sm:py-2 md:py-2.5 bg-red-600 text-white rounded-full hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-xs sm:text-sm font-semibold shadow-lg shadow-red-600/20"
+            >
+              <Trash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <span className="hidden sm:inline">{bulkDeleting ? 'Deleting...' : 'Delete'}</span>
+              <span className="sm:hidden">Delete</span>
+            </button>
+          </div>
+        </div>
+      )}
       {/* Add/Edit Modal */}
       {modalOpen && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-y-auto">

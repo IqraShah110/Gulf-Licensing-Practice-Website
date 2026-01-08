@@ -7,10 +7,13 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-50 via-white to-blue-50/30">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
-        <div className="bg-white rounded-3xl shadow-xl border border-gray-100 p-8 sm:p-12">
-          <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-6">About GulfCertify</h1>
+    <div className="min-h-screen bg-white">
+      <div className="max-w-4xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-8 sm:py-12 md:py-16">
+        <div className="mb-6 sm:mb-8 md:mb-12">
+          <div className="inline-block px-3 py-1 sm:px-4 sm:py-1.5 bg-blue-50 text-blue-700 rounded-full text-xs sm:text-sm font-medium mb-4 sm:mb-6">
+            Learn More
+          </div>
+          <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-2 sm:mb-3 md:mb-4 tracking-tight">About GulfCertify</h1>
           
           <div className="space-y-6 text-gray-700 leading-relaxed">
             <p className="text-lg">

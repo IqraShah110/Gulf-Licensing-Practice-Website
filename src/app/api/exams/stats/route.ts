@@ -66,10 +66,31 @@ export async function GET(request: NextRequest) {
       examsByYear[year].push({ month, count });
     });
 
+    // Pull in-progress sessions for this user
+    const progressCollection = db.collection('progress');
+    const progressDocs = await progressCollection.find({ userId }).project({ sessionKey: 1, answers: 1 }).toArray();
+
+    const examProgress: Record<string, { answered: number; total: number }> = {};
+    const subjectProgress: Record<string, { answered: number; total: number }> = {};
+
+    progressDocs.forEach(doc => {
+      const key: string | undefined = (doc as any).sessionKey;
+      if (!key) return;
+      const answered = Object.keys((doc as any).answers || {}).length;
+      if (answered === 0) return;
+
+      if (key.startsWith('exam_')) {
+        examProgress[key] = { answered, total: 0 };
+      } else if (key.startsWith('subject_')) {
+        subjectProgress[key] = { answered, total: 0 };
+      }
+    });
+
     return NextResponse.json({
       total: totalCount,
       subjects,
-      examsByYear
+      examsByYear,
+      progress: { examProgress, subjectProgress }
     });
   } catch (error) {
     console.error('Error fetching exam stats:', error);

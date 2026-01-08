@@ -58,7 +58,7 @@ export default function Navbar() {
   return (
     <>
       <nav className="fixed top-2 left-0 right-0 z-50 flex justify-center px-2 pointer-events-none">
-        <div className={`pointer-events-auto bg-white/70 backdrop-blur-2xl border border-white/40 shadow-[0_8px_32px_rgba(0,0,0,0.08)] rounded-full px-2 sm:px-4 py-2 flex items-center justify-between md:justify-center gap-1 sm:gap-2 w-full md:w-auto max-w-3xl transition-all duration-300 ${
+        <div className={`pointer-events-auto bg-white/80 backdrop-blur-md border border-white/40 shadow-[0_8px_32px_rgba(0,0,0,0.08)] rounded-full px-2 sm:px-4 py-2 flex items-center justify-between md:justify-center gap-1 sm:gap-2 w-full md:w-auto max-w-3xl transition-all duration-300 ${
           scrolled ? 'shadow-[0_8px_32px_rgba(0,0,0,0.12)]' : ''
         }`}>
           

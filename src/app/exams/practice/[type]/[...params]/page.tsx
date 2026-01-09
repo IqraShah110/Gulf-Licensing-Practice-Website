@@ -392,54 +392,44 @@ export default function PracticePage() {
                     }
 
                     return (
-                      <button
+                      <div
                         key={index}
-                        onClick={() => !isAnswered && handleAnswer(index)}
-                        disabled={isAnswered}
                         className={`w-full text-left px-3 sm:px-3 md:px-4 py-2.5 sm:py-2.5 md:py-3 rounded-xl border transition-colors ${bgColor} ${borderColor} ${textColor} ${ringColor} ${!isAnswered ? 'cursor-pointer active:opacity-80' : 'cursor-default'}`}
+                        onClick={() => !isAnswered && handleAnswer(index)}
                       >
                         <div className="flex items-start gap-2 sm:gap-2">
-                          <div className={`flex-shrink-0 w-5 h-5 sm:w-5 sm:h-5 rounded-full border-2 flex items-center justify-center text-[10px] sm:text-[10px] font-bold ${
-                            isAnswered && isCorrectOption ? 'bg-green-500 border-green-500 text-white' :
-                            isAnswered && isSelected ? 'bg-red-500 border-red-500 text-white' :
-                            isSelected ? 'bg-blue-500 border-blue-500 text-white' :
-                            'border-gray-300'
-                          }`}>
-                            {String.fromCharCode(65 + index)}
-                          </div>
                           <span className="flex-1 text-sm sm:text-sm leading-relaxed">{option}</span>
-                          {isAnswered && isCorrectOption && (
-                            <CheckCircle2 className="w-4 h-4 text-green-600 flex-shrink-0" />
-                          )}
-                          {isAnswered && isSelected && !isCorrectOption && (
-                            <XCircle className="w-4 h-4 text-red-600 flex-shrink-0" />
-                          )}
+                          <div className="flex items-center gap-2 flex-shrink-0">
+                            {isAnswered && isCorrectOption && (
+                              <>
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setShowExplanationModal(true);
+                                  }}
+                                  className="inline-flex items-center gap-1 px-2 py-1 bg-green-500 hover:bg-green-600 text-white text-xs font-medium rounded-lg transition-colors"
+                                >
+                                  <Lightbulb className="w-3 h-3" />
+                                  Explanation
+                                </button>
+                                <CheckCircle2 className="w-4 h-4 text-green-600" />
+                              </>
+                            )}
+                            {isAnswered && isSelected && !isCorrectOption && (
+                              <XCircle className="w-4 h-4 text-red-600" />
+                            )}
+                          </div>
                         </div>
-                      </button>
+                      </div>
                     );
                   })}
-                </div>
-
-                <div className="hidden lg:block flex-1" />
-
-                {/* View Explanation Button */}
-                <div className="mt-4 sm:mt-2 h-11 sm:h-10">
-                  {isAnswered && (
-                    <button
-                      onClick={() => setShowExplanationModal(true)}
-                      className="w-full h-full inline-flex items-center justify-center gap-1.5 px-3 rounded-xl text-sm sm:text-sm font-semibold transition-colors bg-indigo-500 hover:bg-indigo-600 active:bg-indigo-700 text-white shadow-sm"
-                    >
-                      <Lightbulb className="w-4 h-4" />
-                      View Explanation
-                    </button>
-                  )}
                 </div>
               </div>
             </div>
 
             {/* Floating Bottom Navigation */}
-            <div className="fixed bottom-0 left-0 right-0 px-3 pb-3 pt-2 sm:pb-4 sm:pt-3 bg-gradient-to-t from-white via-white to-transparent lg:bottom-4 lg:px-4 z-30 lg:bg-none">
-              <div className="max-w-3xl mx-auto bg-white/95 backdrop-blur-md border border-gray-200 shadow-2xl rounded-full p-2.5 lg:p-2.5">
+            <div className="fixed bottom-4 left-0 right-0 px-3 sm:px-4 z-30">
+              <div className="max-w-3xl mx-auto lg:mx-0 bg-white/95 backdrop-blur-md border border-gray-200 shadow-2xl rounded-full p-2.5 lg:p-2.5">
                 <div className="flex items-center justify-between gap-2 lg:gap-2 h-11 lg:h-10">
                   <button
                     onClick={handlePrevious}
@@ -562,17 +552,10 @@ export default function PracticePage() {
                   <div className={`p-3 rounded-lg ${
                     isCorrect ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'
                   }`}>
-                    <div className="flex items-start gap-2">
-                      <div className={`flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
-                        isCorrect ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
-                      }`}>
-                        {String.fromCharCode(65 + (userAnswer ?? 0))}
-                      </div>
-                      <div className={`flex-1 text-sm font-medium ${
-                        isCorrect ? 'text-green-900' : 'text-red-900'
-                      }`}>
-                        {currentMCQ.options[userAnswer ?? 0]}
-                      </div>
+                    <div className={`text-sm font-medium ${
+                      isCorrect ? 'text-green-900' : 'text-red-900'
+                    }`}>
+                      {currentMCQ.options[userAnswer ?? 0]}
                     </div>
                   </div>
                 </div>
@@ -580,13 +563,8 @@ export default function PracticePage() {
                   <div className="mb-3">
                     <div className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Correct Answer</div>
                     <div className="p-3 rounded-lg bg-green-50 border border-green-200">
-                      <div className="flex items-start gap-2">
-                        <div className="flex-shrink-0 w-6 h-6 rounded-full bg-green-500 flex items-center justify-center text-xs font-bold text-white">
-                          {String.fromCharCode(65 + currentMCQ.correctAnswer)}
-                        </div>
-                        <div className="flex-1 text-sm font-medium text-green-900">
-                          {currentMCQ.options[currentMCQ.correctAnswer]}
-                        </div>
+                      <div className="text-sm font-medium text-green-900">
+                        {currentMCQ.options[currentMCQ.correctAnswer]}
                       </div>
                     </div>
                   </div>

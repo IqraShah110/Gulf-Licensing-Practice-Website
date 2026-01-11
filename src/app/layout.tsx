@@ -40,6 +40,17 @@ export default function RootLayout({
               `,
             }}
           />
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `
+                var _iub = _iub || [];
+                _iub.csConfiguration = {"siteId":4381220,"cookiePolicyId":63321227,"lang":"en","storage":{"useSiteId":true}};
+              `,
+            }}
+          />
+          <script type="text/javascript" src="https://cs.iubenda.com/autoblocking/4381220.js"></script>
+          <script type="text/javascript" src="//cdn.iubenda.com/cs/gpp/stub.js"></script>
+          <script type="text/javascript" src="//cdn.iubenda.com/cs/iubenda_cs.js" charSet="UTF-8" async></script>
         </head>
         <body
           className={`${geistSans.variable} ${geistMono.variable} antialiased flex flex-col min-h-screen`}

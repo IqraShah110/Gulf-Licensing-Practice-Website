@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, CheckCircle2, XCircle, ArrowRight, ArrowLeftIcon, RotateCcw, Home, RefreshCw, Repeat, X, Calendar, BookOpen, Lightbulb } from 'lucide-react';
 import Link from 'next/link';
+import { useUser } from '@clerk/nextjs';
 
 interface MCQ {
   _id: string;
@@ -33,6 +34,7 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 export default function PracticePage() {
   const params = useParams();
   const router = useRouter();
+  const { isSignedIn } = useUser();
   const [loading, setLoading] = useState(true);
   const [mcqs, setMcqs] = useState<MCQ[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -64,6 +66,23 @@ export default function PracticePage() {
         : `?type=subject&subject=${subject}`;
 
       const response = await fetch(`/api/exams/practice${queryParams}`);
+      
+      // Handle rate limiting
+      if (response.status === 429) {
+        const errorData = await response.json();
+        alert(errorData.error || 'Too many requests. Please wait a moment and try again.');
+        setLoading(false);
+        return;
+      }
+
+      // Handle other errors
+      if (!response.ok) {
+        const errorData = await response.json();
+        alert(errorData.error || 'Failed to load questions. Please try again.');
+        setLoading(false);
+        return;
+      }
+
       const data = await response.json();
 
       if (response.ok) {
@@ -71,14 +90,27 @@ export default function PracticePage() {
         const key = isPracticeExam ? `exam_${year}_${month}` : `subject_${subject}`;
         setSessionKey(key);
 
-        if (data.progress) {
-          setCurrentIndex(data.progress.currentIndex);
-          setAnswers(data.progress.answers);
-          setScore(data.progress.score);
-          setCompleted(data.progress.completed);
+        // Try to load progress from server if logged in, otherwise from localStorage
+        let progressData = null;
+        
+        if (isSignedIn && data.progress) {
+          progressData = data.progress;
+        } else {
+          // Load from localStorage
+          const localProgressStr = localStorage.getItem(`gulfmedexams_${key}`);
+          if (localProgressStr) {
+            progressData = JSON.parse(localProgressStr);
+          }
+        }
+
+        if (progressData) {
+          setCurrentIndex(progressData.currentIndex);
+          setAnswers(progressData.answers);
+          setScore(progressData.score);
+          setCompleted(progressData.completed);
           
           // Show continuation banner if there's progress
-          if (Object.keys(data.progress.answers).length > 0) {
+          if (Object.keys(progressData.answers).length > 0) {
             setIsContinuing(true);
             setTimeout(() => setIsContinuing(false), 5000);
           }
@@ -86,26 +118,40 @@ export default function PracticePage() {
       }
     } catch (error) {
       console.error('Error fetching MCQs:', error);
+      alert('Failed to load questions. Please check your connection and try again.');
     } finally {
       setLoading(false);
     }
   };
 
   const saveProgress = async () => {
-    try {
-      await fetch('/api/exams/progress', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          sessionKey,
-          currentIndex,
-          answers,
-          score,
-          completed
-        })
-      });
-    } catch (error) {
-      console.error('Error saving progress:', error);
+    const progressData = {
+      currentIndex,
+      answers,
+      score,
+      completed
+    };
+
+    // Save to localStorage always
+    localStorage.setItem(`gulfmedexams_${sessionKey}`, JSON.stringify(progressData));
+
+    // Also save to server if logged in
+    if (isSignedIn) {
+      try {
+        await fetch('/api/exams/progress', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sessionKey,
+            currentIndex,
+            answers,
+            score,
+            completed
+          })
+        });
+      } catch (error) {
+        console.error('Error saving progress to server:', error);
+      }
     }
   };
 
@@ -154,19 +200,26 @@ export default function PracticePage() {
   };
 
   const handleResetProgress = async () => {
-    try {
-      await fetch(`/api/exams/progress?sessionKey=${sessionKey}`, {
-        method: 'DELETE'
-      });
-      setCurrentIndex(0);
-      setAnswers({});
-      setScore(0);
-      setCompleted(false);
-      setShowExplanation(false);
-      setShowResetConfirm(false);
-    } catch (error) {
-      console.error('Error resetting progress:', error);
+    // Clear localStorage
+    localStorage.removeItem(`gulfmedexams_${sessionKey}`);
+    
+    // Clear server progress if logged in
+    if (isSignedIn) {
+      try {
+        await fetch(`/api/exams/progress?sessionKey=${sessionKey}`, {
+          method: 'DELETE'
+        });
+      } catch (error) {
+        console.error('Error resetting server progress:', error);
+      }
     }
+    
+    setCurrentIndex(0);
+    setAnswers({});
+    setScore(0);
+    setCompleted(false);
+    setShowExplanation(false);
+    setShowResetConfirm(false);
   };
 
   if (loading) {

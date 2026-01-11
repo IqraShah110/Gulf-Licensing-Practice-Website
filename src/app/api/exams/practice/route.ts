@@ -1,13 +1,50 @@
 import { NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import clientPromise from '@/lib/mongodb';
+import { rateLimit, getClientIdentifier } from '@/lib/rate-limit';
+import { isSuspiciousUserAgent, isHeadlessBrowser, addRandomDelay } from '@/lib/bot-protection';
 
 export async function GET(request: Request) {
   try {
-    const { userId } = await auth();
-    if (!userId) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    // Detect and block obvious bots
+    const userAgent = request.headers.get('user-agent');
+    if (isSuspiciousUserAgent(userAgent) || isHeadlessBrowser(request)) {
+      return NextResponse.json(
+        { error: 'Access denied. Please use a web browser.' },
+        { status: 403 }
+      );
     }
+
+    // Rate limiting to prevent bot scraping
+    const clientId = getClientIdentifier(request);
+    const rateLimitResult = rateLimit(clientId, {
+      windowMs: 60 * 1000, // 1 minute
+      maxRequests: 15, // 15 requests per minute
+      suspiciousThreshold: 8,
+    });
+
+    if (!rateLimitResult.allowed) {
+      return NextResponse.json(
+        { error: 'Too many requests. Please slow down.' },
+        { 
+          status: 429,
+          headers: {
+            'Retry-After': String(Math.ceil((rateLimitResult.resetTime - Date.now()) / 1000)),
+            'X-RateLimit-Remaining': String(rateLimitResult.remaining),
+          }
+        }
+      );
+    }
+
+    // Add delay for suspicious activity (potential bot)
+    if (rateLimitResult.suspicious) {
+      await new Promise(resolve => setTimeout(resolve, 2000)); // 2 second delay
+    } else {
+      // Add small random delay to make automated scraping harder
+      await addRandomDelay(50, 200);
+    }
+
+    const { userId } = await auth();
 
     const { searchParams } = new URL(request.url);
     const type = searchParams.get('type'); // 'exam' or 'subject'
@@ -69,25 +106,32 @@ export async function GET(request: Request) {
       })
     );
 
-    // Get user's progress for this practice session
-    const progressKey = type === 'exam' 
-      ? `exam_${year}_${month}` 
-      : `subject_${subject}`;
-    
-    const progress = await db.collection('progress').findOne({
-      userId,
-      sessionKey: progressKey
-    });
+    // Get user's progress for this practice session only if logged in
+    let progress = null;
+    if (userId) {
+      const progressKey = type === 'exam' 
+        ? `exam_${year}_${month}` 
+        : `subject_${subject}`;
+      
+      const userProgress = await db.collection('progress').findOne({
+        userId,
+        sessionKey: progressKey
+      });
+
+      if (userProgress) {
+        progress = {
+          currentIndex: userProgress.currentIndex || 0,
+          answers: userProgress.answers || {},
+          score: userProgress.score || 0,
+          completed: userProgress.completed || false,
+          lastUpdated: userProgress.lastUpdated
+        };
+      }
+    }
 
     return NextResponse.json({
       mcqs: mcqsWithDuplicates,
-      progress: progress ? {
-        currentIndex: progress.currentIndex || 0,
-        answers: progress.answers || {},
-        score: progress.score || 0,
-        completed: progress.completed || false,
-        lastUpdated: progress.lastUpdated
-      } : null
+      progress
     });
   } catch (error) {
     console.error('Error fetching practice MCQs:', error);

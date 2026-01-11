@@ -5,8 +5,10 @@ import clientPromise from '@/lib/mongodb';
 export async function POST(request: Request) {
   try {
     const { userId } = await auth();
+    
+    // If not authenticated, just return success (client uses localStorage)
     if (!userId) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json({ success: true });
     }
 
     const body = await request.json();
@@ -39,8 +41,10 @@ export async function POST(request: Request) {
 export async function DELETE(request: Request) {
   try {
     const { userId } = await auth();
+    
+    // If not authenticated, just return success (client uses localStorage)
     if (!userId) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json({ success: true });
     }
 
     const { searchParams } = new URL(request.url);

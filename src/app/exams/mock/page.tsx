@@ -15,7 +15,7 @@ interface MCQ {
   subject: string;
 }
 
-const MOCK_TEST_STORAGE_KEY = 'gulfcertify_mock_test';
+const MOCK_TEST_STORAGE_KEY = 'gulfmedexams_mock_test';
 
 export default function MockTestPage() {
   const router = useRouter();
@@ -63,34 +63,45 @@ export default function MockTestPage() {
       setLoading(true);
       
       // Check for existing test in localStorage
-      const storedTest = localStorage.getItem(MOCK_TEST_STORAGE_KEY);
+      const storedTestStr = localStorage.getItem(MOCK_TEST_STORAGE_KEY);
       
-      if (storedTest) {
-        const parsed = JSON.parse(storedTest);
-        const elapsedTime = Math.floor((Date.now() - parsed.startTime) / 1000);
+      if (storedTestStr) {
+        const storedTest = JSON.parse(storedTestStr);
+        const elapsedTime = Math.floor((Date.now() - storedTest.startTime) / 1000);
         const remainingTime = Math.max(0, 14400 - elapsedTime);
         
-        // If time is up, show results
+        // If time is up, we need to fetch questions again to show results
         if (remainingTime === 0) {
-          setMcqs(parsed.mcqs);
-          setAnswers(parsed.answers);
-          setCurrentIndex(parsed.currentIndex);
-          setTimeRemaining(0);
-          setTestCompleted(true);
-          setIsTestActive(false);
+          // Fetch questions for showing results
+          const response = await fetch('/api/exams/mock');
+          const data = await response.json();
+          
+          if (response.ok) {
+            setMcqs(data.mcqs);
+            setAnswers(storedTest.answers);
+            setCurrentIndex(storedTest.currentIndex);
+            setTimeRemaining(0);
+            setTestCompleted(true);
+            setIsTestActive(false);
+          }
           setLoading(false);
           return;
         }
         
-        // Restore test state
-        setMcqs(parsed.mcqs);
-        setAnswers(parsed.answers);
-        setCurrentIndex(parsed.currentIndex);
-        setTimeRemaining(remainingTime);
-        setStartTime(parsed.startTime);
-        setSelectedOption(parsed.answers[parsed.currentIndex] ?? null);
-        setShowExplanation(parsed.answers[parsed.currentIndex] !== undefined);
-        setIsTestActive(true);
+        // Restore test - need to fetch questions again (not stored for security)
+        const response = await fetch('/api/exams/mock');
+        const data = await response.json();
+        
+        if (response.ok) {
+          setMcqs(data.mcqs);
+          setAnswers(storedTest.answers);
+          setCurrentIndex(storedTest.currentIndex);
+          setTimeRemaining(remainingTime);
+          setStartTime(storedTest.startTime);
+          setSelectedOption(storedTest.answers[storedTest.currentIndex] ?? null);
+          setShowExplanation(storedTest.answers[storedTest.currentIndex] !== undefined);
+          setIsTestActive(true);
+        }
         setLoading(false);
         return;
       }
@@ -105,12 +116,12 @@ export default function MockTestPage() {
         setStartTime(newStartTime);
         setIsTestActive(true);
         
-        // Save to localStorage
+        // Save minimal data to localStorage (no questions/answers/explanations)
         localStorage.setItem(MOCK_TEST_STORAGE_KEY, JSON.stringify({
-          mcqs: data.mcqs,
           answers: {},
           currentIndex: 0,
-          startTime: newStartTime
+          startTime: newStartTime,
+          totalQuestions: data.mcqs.length
         }));
       }
     } catch (error) {
@@ -136,11 +147,12 @@ export default function MockTestPage() {
     setShowExplanation(true);
     
     // Save to localStorage
-    const storedTest = localStorage.getItem(MOCK_TEST_STORAGE_KEY);
-    if (storedTest) {
-      const parsed = JSON.parse(storedTest);
-      parsed.answers = newAnswers;
-      localStorage.setItem(MOCK_TEST_STORAGE_KEY, JSON.stringify(parsed));
+    const storedTestStr = localStorage.getItem(MOCK_TEST_STORAGE_KEY);
+    if (storedTestStr) {
+      const storedTest = JSON.parse(storedTestStr);
+      storedTest.answers = newAnswers;
+      storedTest.currentIndex = currentIndex;
+      localStorage.setItem(MOCK_TEST_STORAGE_KEY, JSON.stringify(storedTest));
     }
   };
 

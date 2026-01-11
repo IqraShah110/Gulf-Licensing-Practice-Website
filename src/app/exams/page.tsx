@@ -26,7 +26,7 @@ const MONTHS = [
   'July', 'August', 'September', 'October', 'November', 'December'
 ];
 
-const MOCK_TEST_STORAGE_KEY = 'gulfcertify_mock_test';
+const MOCK_TEST_STORAGE_KEY = 'gulfmedexams_mock_test';
 
 export default function ExamsPage() {
   const [loading, setLoading] = useState(true);
@@ -63,11 +63,11 @@ export default function ExamsPage() {
   }, [examModalOpen, stats]);
 
   const checkMockTestProgress = () => {
-    const storedTest = localStorage.getItem(MOCK_TEST_STORAGE_KEY);
-    if (storedTest) {
+    const storedTestStr = localStorage.getItem(MOCK_TEST_STORAGE_KEY);
+    if (storedTestStr) {
       try {
-        const parsed = JSON.parse(storedTest);
-        const elapsedTime = Math.floor((Date.now() - parsed.startTime) / 1000);
+        const storedTest = JSON.parse(storedTestStr);
+        const elapsedTime = Math.floor((Date.now() - storedTest.startTime) / 1000);
         const remainingTime = Math.max(0, 14400 - elapsedTime);
         
         if (remainingTime > 0) {
@@ -120,9 +120,46 @@ export default function ExamsPage() {
       const data = await response.json();
       if (response.ok) {
         setStats(data);
+        
+        // Merge server progress with localStorage progress
+        let combinedProgress: ProgressStatus = {
+          examProgress: {},
+          subjectProgress: {}
+        };
+        
+        // Add server progress if available
         if (data.progress) {
-          setProgress(data.progress as ProgressStatus);
+          combinedProgress = data.progress as ProgressStatus;
         }
+        
+        // Add localStorage progress for logged-out users or as fallback
+        const localStorageKeys = Object.keys(localStorage);
+        localStorageKeys.forEach(key => {
+          if (key.startsWith('gulfmedexams_exam_') || key.startsWith('gulfmedexams_subject_')) {
+            try {
+              const progressStr = localStorage.getItem(key);
+              if (progressStr) {
+                const progressData = JSON.parse(progressStr);
+                if (progressData && progressData.answers) {
+                  const answered = Object.keys(progressData.answers).length;
+                  if (answered > 0) {
+                    const sessionKey = key.replace('gulfmedexams_', '');
+                    
+                    if (sessionKey.startsWith('exam_')) {
+                      combinedProgress.examProgress[sessionKey] = { answered, total: 0 };
+                    } else if (sessionKey.startsWith('subject_')) {
+                      combinedProgress.subjectProgress[sessionKey] = { answered, total: 0 };
+                    }
+                  }
+                }
+              }
+            } catch (error) {
+              console.error('Error reading localStorage progress:', error);
+            }
+          }
+        });
+        
+        setProgress(combinedProgress);
       }
     } catch (error) {
       console.error('Error fetching stats:', error);

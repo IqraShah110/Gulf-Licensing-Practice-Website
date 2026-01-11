@@ -7,9 +7,9 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 sm:gap-8 md:gap-12 mb-6 sm:mb-8 md:mb-12">
           {/* Brand */}
           <div className="md:col-span-2">
-            <h3 className="text-xl sm:text-2xl font-bold text-white mb-2 sm:mb-3 md:mb-4">GulfCertify</h3>
+            <h3 className="text-xl sm:text-2xl font-bold text-white mb-2 sm:mb-3 md:mb-4">GulfMedExams</h3>
             <p className="text-gray-400 mb-3 sm:mb-4 md:mb-6 max-w-md leading-relaxed text-sm sm:text-base">
-              Your comprehensive platform for Gulf Medical License exam preparation. Practice with thousands of questions, track your progress, and achieve your certification goals.
+              Your comprehensive platform for Gulf Medical License exam preparation based on past papers. Practice with thousands of questions, track your progress, and achieve your certification goals.
             </p>
             <div className="flex flex-col gap-1 sm:gap-2 text-xs sm:text-sm">
               <div className="text-gray-500">Join thousands of medical professionals preparing for their exams</div>
@@ -62,7 +62,7 @@ export default function Footer() {
         {/* Bottom Section */}
         <div className="flex flex-col md:flex-row justify-between items-center gap-2 sm:gap-3 md:gap-4">
           <p className="text-xs sm:text-sm text-gray-500">
-            © {new Date().getFullYear()} GulfCertify. All rights reserved.
+            © {new Date().getFullYear()} GulfMedExams. All rights reserved.
           </p>
           <div className="text-xs sm:text-sm text-gray-500">
             Made for medical professionals pursuing Gulf licensing

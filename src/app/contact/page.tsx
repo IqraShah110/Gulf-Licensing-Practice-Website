@@ -2,8 +2,8 @@ import { Metadata } from 'next';
 import { Mail, MessageSquare } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Contact Us | GulfCertify',
-  description: 'Get in touch with GulfCertify for support, questions, or feedback',
+  title: 'Contact Us | GulfMedExams',
+  description: 'Get in touch with GulfMedExams for support, questions, or feedback about our medical exam preparation platform',
 };
 
 export default function ContactPage() {

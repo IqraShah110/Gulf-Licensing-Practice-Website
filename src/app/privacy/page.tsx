@@ -1,8 +1,8 @@
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | GulfCertify',
-  description: 'Privacy Policy for GulfCertify - Gulf Medical License Exam Preparation Platform',
+  title: 'Privacy Policy | GulfMedExams',
+  description: 'Privacy Policy for GulfMedExams - Gulf Medical License Exam Preparation Platform using past papers',
 };
 
 export default function PrivacyPage() {
@@ -21,7 +21,7 @@ export default function PrivacyPage() {
             <section className="p-4 sm:p-5 bg-gray-50 rounded-xl">
               <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900 mb-2 sm:mb-3">1. Introduction</h2>
               <p className="text-xs sm:text-sm md:text-base text-gray-700 leading-relaxed">
-                Welcome to GulfCertify (&quot;we,&quot; &quot;our,&quot; or &quot;us&quot;). We are committed to protecting your personal information and your right to privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our Gulf Medical License exam preparation platform.
+                Welcome to GulfMedExams (&quot;we,&quot; &quot;our,&quot; or &quot;us&quot;). We are committed to protecting your personal information and your right to privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our Gulf Medical License exam preparation platform.
               </p>
             </section>
 

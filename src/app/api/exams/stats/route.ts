@@ -1,14 +1,26 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { getDatabase } from '@/lib/mongodb';
+import { rateLimit, getClientIdentifier } from '@/lib/rate-limit';
 
 export async function GET(request: NextRequest) {
   try {
-    const { userId } = await auth();
-    if (!userId) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    // Rate limiting
+    const clientId = getClientIdentifier(request);
+    const rateLimitResult = rateLimit(clientId, {
+      windowMs: 60 * 1000,
+      maxRequests: 30,
+      suspiciousThreshold: 15,
+    });
+
+    if (!rateLimitResult.allowed) {
+      return NextResponse.json(
+        { error: 'Too many requests' },
+        { status: 429 }
+      );
     }
 
+    const { userId } = await auth();
     const db = await getDatabase();
     const mcqsCollection = db.collection('mcqs');
 
@@ -66,25 +78,27 @@ export async function GET(request: NextRequest) {
       examsByYear[year].push({ month, count });
     });
 
-    // Pull in-progress sessions for this user
-    const progressCollection = db.collection('progress');
-    const progressDocs = await progressCollection.find({ userId }).project({ sessionKey: 1, answers: 1 }).toArray();
-
+    // Pull in-progress sessions for this user (only if logged in)
     const examProgress: Record<string, { answered: number; total: number }> = {};
     const subjectProgress: Record<string, { answered: number; total: number }> = {};
 
-    progressDocs.forEach(doc => {
-      const key: string | undefined = (doc as any).sessionKey;
-      if (!key) return;
-      const answered = Object.keys((doc as any).answers || {}).length;
-      if (answered === 0) return;
+    if (userId) {
+      const progressCollection = db.collection('progress');
+      const progressDocs = await progressCollection.find({ userId }).project({ sessionKey: 1, answers: 1 }).toArray();
 
-      if (key.startsWith('exam_')) {
-        examProgress[key] = { answered, total: 0 };
-      } else if (key.startsWith('subject_')) {
-        subjectProgress[key] = { answered, total: 0 };
-      }
-    });
+      progressDocs.forEach(doc => {
+        const key: string | undefined = (doc as any).sessionKey;
+        if (!key) return;
+        const answered = Object.keys((doc as any).answers || {}).length;
+        if (answered === 0) return;
+
+        if (key.startsWith('exam_')) {
+          examProgress[key] = { answered, total: 0 };
+        } else if (key.startsWith('subject_')) {
+          subjectProgress[key] = { answered, total: 0 };
+        }
+      });
+    }
 
     return NextResponse.json({
       total: totalCount,

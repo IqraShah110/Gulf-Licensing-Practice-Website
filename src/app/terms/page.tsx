@@ -1,8 +1,8 @@
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Terms of Service | GulfCertify',
-  description: 'Terms of Service for GulfCertify - Gulf Medical License Exam Preparation Platform',
+  title: 'Terms of Service | GulfMedExams',
+  description: 'Terms of Service for GulfMedExams - Gulf Medical License Exam Preparation Platform',
 };
 
 export default function TermsPage() {
@@ -21,14 +21,14 @@ export default function TermsPage() {
             <section className="p-4 sm:p-5 bg-gray-50 rounded-xl">
               <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900 mb-2 sm:mb-3">1. Acceptance of Terms</h2>
               <p className="text-xs sm:text-sm md:text-base text-gray-700 leading-relaxed">
-                By accessing or using GulfCertify (&quot;the Service&quot;, &quot;our platform&quot;), you agree to be bound by these Terms of Service (&quot;Terms&quot;). If you do not agree to these Terms, please do not use our Service. These Terms apply to all users, including visitors, registered users, and subscribers.
+                By accessing or using GulfMedExams (&quot;the Service&quot;, &quot;our platform&quot;), you agree to be bound by these Terms of Service (&quot;Terms&quot;). If you do not agree to these Terms, please do not use our Service. These Terms apply to all users, including visitors, registered users, and subscribers.
               </p>
             </section>
 
             <section className="p-4 sm:p-5 bg-gray-50 rounded-xl">
               <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900 mb-2 sm:mb-3">2. Description of Service</h2>
               <p className="text-xs sm:text-sm md:text-base text-gray-700 leading-relaxed">
-                GulfCertify is an online exam preparation platform designed to help medical professionals prepare for Gulf Medical License examinations. Our Service includes access to practice questions, study materials, performance analytics, and related educational content across multiple medical specialties including Medicine, Surgery, Obstetrics & Gynecology, and Pediatrics.
+                GulfMedExams is an online exam preparation platform designed to help medical professionals prepare for Gulf Medical License examinations using past papers. Our Service includes access to practice questions, study materials, performance analytics, and related educational content across multiple medical specialties including Medicine, Surgery, Obstetrics & Gynecology, and Pediatrics.
               </p>
             </section>
 
@@ -81,7 +81,7 @@ export default function TermsPage() {
                 <div>
                   <h3 className="text-sm sm:text-base md:text-lg font-semibold text-gray-800 mb-1.5 sm:mb-2">5.1 Our Content</h3>
                   <p className="text-xs sm:text-sm md:text-base text-gray-700 leading-relaxed">
-                    All content on the Service, including text, graphics, logos, questions, answers, explanations, software, and other materials (&quot;Content&quot;) is owned by GulfCertify or our licensors and is protected by copyright, trademark, and other intellectual property laws.
+                    All content on the Service, including text, graphics, logos, questions, answers, explanations, software, and other materials (&quot;Content&quot;) is owned by GulfMedExams or our licensors and is protected by copyright, trademark, and other intellectual property laws.
                   </p>
                 </div>
                 <div>
@@ -142,14 +142,14 @@ export default function TermsPage() {
             <section className="p-4 sm:p-5 bg-gray-50 rounded-xl">
               <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900 mb-2 sm:mb-3">8. Limitation of Liability</h2>
               <p className="text-xs sm:text-sm md:text-base text-gray-700 leading-relaxed">
-                TO THE MAXIMUM EXTENT PERMITTED BY LAW, GULFCERTIFY SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR ANY LOSS OF PROFITS OR REVENUES, WHETHER INCURRED DIRECTLY OR INDIRECTLY, OR ANY LOSS OF DATA, USE, GOODWILL, OR OTHER INTANGIBLE LOSSES RESULTING FROM YOUR USE OF THE SERVICE.
+                TO THE MAXIMUM EXTENT PERMITTED BY LAW, GULFMEDEXAMS SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR ANY LOSS OF PROFITS OR REVENUES, WHETHER INCURRED DIRECTLY OR INDIRECTLY, OR ANY LOSS OF DATA, USE, GOODWILL, OR OTHER INTANGIBLE LOSSES RESULTING FROM YOUR USE OF THE SERVICE.
               </p>
             </section>
 
             <section className="p-4 sm:p-5 bg-gray-50 rounded-xl">
               <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900 mb-2 sm:mb-3">9. Indemnification</h2>
               <p className="text-xs sm:text-sm md:text-base text-gray-700 leading-relaxed">
-                You agree to indemnify, defend, and hold harmless GulfCertify and its officers, directors, employees, and agents from any claims, liabilities, damages, losses, and expenses arising out of or related to your use of the Service or violation of these Terms.
+                You agree to indemnify, defend, and hold harmless GulfMedExams and its officers, directors, employees, and agents from any claims, liabilities, damages, losses, and expenses arising out of or related to your use of the Service or violation of these Terms.
               </p>
             </section>
 
@@ -203,7 +203,7 @@ export default function TermsPage() {
             <section className="p-4 sm:p-5 bg-gray-50 rounded-xl">
               <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900 mb-2 sm:mb-3">16. Entire Agreement</h2>
               <p className="text-xs sm:text-sm md:text-base text-gray-700 leading-relaxed">
-                These Terms, together with our Privacy Policy, constitute the entire agreement between you and GulfCertify regarding the Service and supersede all prior agreements.
+                These Terms, together with our Privacy Policy, constitute the entire agreement between you and GulfMedExams regarding the Service and supersede all prior agreements.
               </p>
             </section>
 

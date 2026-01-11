@@ -50,7 +50,7 @@ export default function Navbar() {
 
   const navLinks = [
     { href: '/admin', label: 'Admin', protected: true, adminOnly: true },
-    { href: '/exams', label: 'Exams', protected: true },
+    { href: '/exams', label: 'Exams'},
     { href: '/about', label: 'About' },
     { href: '/contact', label: 'Contact' },
   ];
@@ -68,7 +68,7 @@ export default function Navbar() {
             className="flex items-center px-2 sm:px-3 py-1.5 hover:bg-white/60 rounded-full transition-colors"
           >
             <span className="text-sm sm:text-base md:text-lg font-bold bg-gradient-to-r from-blue-600 to-blue-700 bg-clip-text text-transparent">
-              GulfCertify
+              GulfMedExams
             </span>
           </Link>
 

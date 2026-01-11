@@ -16,8 +16,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "GulfCertify - Gulf Medical License Exam Preparation",
-  description: "Practice 5000+ MCQs for Gulf Medical License exams. Exam-wise, subject-wise practice and mock tests.",
+  title: "GulfMedExams - Gulf Medical License Exam Preparation",
+  description: "Practice 5000+ MCQs for Gulf Medical License exams based on past papers. Exam-wise, subject-wise practice and mock tests for medical professionals.",
 };
 
 export default function RootLayout({
@@ -28,6 +28,19 @@ export default function RootLayout({
   return (
     <ClerkProvider>
       <html lang="en">
+        <head>
+          <script async src="https://www.googletagmanager.com/gtag/js?id=G-317T27HD05"></script>
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', 'G-317T27HD05');
+              `,
+            }}
+          />
+        </head>
         <body
           className={`${geistSans.variable} ${geistMono.variable} antialiased flex flex-col min-h-screen`}
         >

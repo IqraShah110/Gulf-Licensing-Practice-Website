@@ -1,8 +1,8 @@
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'About Us | GulfCertify',
-  description: 'Learn about GulfCertify - Your trusted partner for Gulf Medical License exam preparation',
+  title: 'About Us | GulfMedExams',
+  description: 'Learn about GulfMedExams - Your trusted platform for Gulf Medical License exam preparation using past papers and 5000+ practice questions',
 };
 
 export default function AboutPage() {
@@ -13,11 +13,11 @@ export default function AboutPage() {
           <div className="inline-block px-3 py-1 sm:px-4 sm:py-1.5 bg-blue-50 text-blue-700 rounded-full text-xs sm:text-sm font-medium mb-4 sm:mb-6">
             Learn More
           </div>
-          <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-2 sm:mb-3 md:mb-4 tracking-tight">About GulfCertify</h1>
+          <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-2 sm:mb-3 md:mb-4 tracking-tight">About GulfMedExams</h1>
           
           <div className="space-y-6 text-gray-700 leading-relaxed">
             <p className="text-lg">
-              GulfCertify is a comprehensive exam preparation platform designed specifically for medical professionals preparing for Gulf Medical License examinations. We provide high-quality practice questions, detailed explanations, and performance analytics to help you succeed.
+              GulfMedExams is a comprehensive exam preparation platform designed specifically for medical professionals preparing for Gulf Medical License examinations. We provide high-quality practice questions based on past papers, detailed explanations, and performance analytics to help you succeed.
             </p>
 
             <section>
@@ -40,7 +40,7 @@ export default function AboutPage() {
             </section>
 
             <section>
-              <h2 className="text-2xl font-bold text-gray-900 mb-4 mt-8">Why Choose GulfCertify?</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4 mt-8">Why Choose GulfMedExams?</h2>
               <div className="space-y-4">
                 <div>
                   <h3 className="text-xl font-semibold text-gray-800 mb-2">Expert-Curated Content</h3>
@@ -79,7 +79,7 @@ export default function AboutPage() {
             <section className="mt-12 p-6 bg-blue-50 rounded-2xl">
               <h2 className="text-2xl font-bold text-gray-900 mb-4">Get Started Today</h2>
               <p className="mb-4">
-                Join thousands of medical professionals who trust GulfCertify for their exam preparation. Start your journey to success today!
+                Join thousands of medical professionals who trust GulfMedExams for their exam preparation. Start your journey to success today!
               </p>
               <a
                 href="/signup"

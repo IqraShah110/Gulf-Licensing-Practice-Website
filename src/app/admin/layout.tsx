@@ -9,7 +9,7 @@ export default async function AdminLayout({
   const { userId } = await auth();
 
   if (!userId) {
-    redirect('/login');
+    redirect('/');
   }
 
   const client = await clerkClient();

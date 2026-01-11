@@ -13,7 +13,7 @@ export default function HomePage() {
       <section className="max-w-5xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-12 sm:py-16 md:py-20 lg:py-28">
         <div className="text-center mb-10 sm:mb-12 md:mb-16">
           <div className="inline-block px-3 sm:px-4 py-1 sm:py-1.5 bg-blue-50 text-blue-700 rounded-full text-xs sm:text-sm font-medium mb-4 sm:mb-6 md:mb-8">
-            Gulf Medical Licensing
+            Based on Real Past Papers
           </div>
           <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-3 sm:mb-4 md:mb-6 tracking-tight leading-tight">
             Master Your Medical
@@ -21,42 +21,24 @@ export default function HomePage() {
             <span className="text-blue-600">License Exams</span>
           </h1>
           <p className="text-base sm:text-lg md:text-xl text-gray-600 max-w-2xl mx-auto mb-6 sm:mb-8 md:mb-10 px-4">
-            Practice with comprehensive question banks. Track your progress. Ace your Gulf Medical License exams.
+            Practice 5000+ questions from actual Gulf Medical License past papers. Track your progress and ace your exams.
           </p>
           
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center px-4">
-            {isSignedIn ? (
-              <>
-                <Link
-                  href="/exams"
-                  className="group inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 sm:py-4 bg-blue-600 text-white rounded-lg sm:rounded-xl font-semibold hover:bg-blue-700 transition-all text-sm sm:text-base"
-                >
-                  Start Practicing
-                  <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform" />
-                </Link>
-                <Link
-                  href="/account"
-                  className="inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 sm:py-4 bg-white text-gray-900 rounded-lg sm:rounded-xl font-semibold hover:bg-gray-50 transition-all border-2 border-gray-200 text-sm sm:text-base"
-                >
-                  My Account
-                </Link>
-              </>
-            ) : (
-              <>
-                <Link
-                  href="/signup"
-                  className="group inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 sm:py-4 bg-blue-600 text-white rounded-lg sm:rounded-xl font-semibold hover:bg-blue-700 transition-all text-sm sm:text-base"
-                >
-                  Start Free Today
-                  <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform" />
-                </Link>
-                <Link
-                  href="/exams"
-                  className="inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 sm:py-4 bg-white text-gray-900 rounded-lg sm:rounded-xl font-semibold hover:bg-gray-50 transition-all border-2 border-gray-200 text-sm sm:text-base"
-                >
-                  Explore Practice Modes
-                </Link>
-              </>
+            <Link
+              href="/exams"
+              className="group inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 sm:py-4 bg-blue-600 text-white rounded-lg sm:rounded-xl font-semibold hover:bg-blue-700 transition-all text-sm sm:text-base"
+            >
+              Start Practicing
+              <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform" />
+            </Link>
+            {!isSignedIn && (
+              <Link
+                href="/signup"
+                className="inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 sm:py-4 bg-white text-gray-900 rounded-lg sm:rounded-xl font-semibold hover:bg-gray-50 transition-all border-2 border-gray-200 text-sm sm:text-base"
+              >
+                Sign Up (Optional)
+              </Link>
             )}
           </div>
         </div>
@@ -220,36 +202,24 @@ export default function HomePage() {
             Ready to Start Preparing?
           </h2>
           <p className="text-base sm:text-lg md:text-xl text-gray-400 mb-6 sm:mb-8 md:mb-10 max-w-2xl mx-auto px-4">
-            Create your free account and get instant access to our complete question bank.
+            Access our complete question bank instantly. No account required - just start practicing!
           </p>
           
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center px-4">
-            {isSignedIn ? (
-              <>
-                <Link
-                  href="/exams"
-                  className="group inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 sm:py-4 bg-blue-600 text-white rounded-lg sm:rounded-xl font-semibold hover:bg-blue-700 transition-all text-sm sm:text-base"
-                >
-                  Start Practicing Now
-                  <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform" />
-                </Link>
-              </>
-            ) : (
-              <>
-                <Link
-                  href="/signup"
-                  className="group inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 sm:py-4 bg-blue-600 text-white rounded-lg sm:rounded-xl font-semibold hover:bg-blue-700 transition-all text-sm sm:text-base"
-                >
-                  Get Started Free
-                  <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform" />
-                </Link>
-                <Link
-                  href="/login"
-                  className="inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 sm:py-4 bg-white/10 text-white rounded-lg sm:rounded-xl font-semibold hover:bg-white/20 transition-all border border-white/20 text-sm sm:text-base"
-                >
-                  Sign In
-                </Link>
-              </>
+            <Link
+              href="/exams"
+              className="group inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 sm:py-4 bg-blue-600 text-white rounded-lg sm:rounded-xl font-semibold hover:bg-blue-700 transition-all text-sm sm:text-base"
+            >
+              Start Practicing Now
+              <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform" />
+            </Link>
+            {!isSignedIn && (
+              <Link
+                href="/signup"
+                className="inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 sm:py-4 bg-white/10 text-white rounded-lg sm:rounded-xl font-semibold hover:bg-white/20 transition-all border border-white/20 text-sm sm:text-base"
+              >
+                Sign Up to Save Progress
+              </Link>
             )}
           </div>
         </div>

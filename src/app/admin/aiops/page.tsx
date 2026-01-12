@@ -262,6 +262,43 @@ export default function AIOperationsPage() {
     setMcqToKeep(null);
   };
 
+  const handleBulkAcceptEdits = async () => {
+    const editMCQs = flaggedMCQs.filter(mcq => 
+      mcq.aiSuggestedAction === 'EDIT' && 
+      mcq.aiSuggestedSubject && 
+      mcq.aiSuggestedSubject !== mcq.subject
+    );
+    
+    if (editMCQs.length === 0) return;
+    
+    try {
+      setLoadingContent(true);
+      
+      // Process all edit changes
+      await Promise.all(
+        editMCQs.map(mcq => 
+          fetch('/api/admin/ai/update', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+              mcqId: mcq._id, 
+              updates: { subject: mcq.aiSuggestedSubject, flagged: false } 
+            }),
+          })
+        )
+      );
+      
+      // Refresh data
+      await fetchFlaggedMCQs();
+      await fetchStats();
+      await fetchLogs();
+    } catch (error) {
+      console.error('Error bulk accepting edits:', error);
+    } finally {
+      setLoadingContent(false);
+    }
+  };
+
   const handleRescan = async (mcqId: string) => {
     try {
       setProcessingMCQ(mcqId);
@@ -444,7 +481,36 @@ export default function AIOperationsPage() {
         {activeTab === 'review' && (
           <div>
             <div className="mb-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-2">Flagged MCQs ({stats.flagged})</h2>
+              <div className="flex items-center justify-between mb-2">
+                <h2 className="text-xl font-bold text-gray-900">Flagged MCQs ({stats.flagged})</h2>
+                {flaggedMCQs.filter(mcq => 
+                  mcq.aiSuggestedAction === 'EDIT' && 
+                  mcq.aiSuggestedSubject && 
+                  mcq.aiSuggestedSubject !== mcq.subject
+                ).length > 0 && (
+                  <button
+                    onClick={handleBulkAcceptEdits}
+                    disabled={loadingContent}
+                    className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                  >
+                    {loadingContent ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        Processing...
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle className="w-4 h-4" />
+                        Accept All Edits ({flaggedMCQs.filter(mcq => 
+                          mcq.aiSuggestedAction === 'EDIT' && 
+                          mcq.aiSuggestedSubject && 
+                          mcq.aiSuggestedSubject !== mcq.subject
+                        ).length})
+                      </>
+                    )}
+                  </button>
+                )}
+              </div>
               <p className="text-sm text-gray-600">Review and resolve AI-flagged questions</p>
             </div>
 

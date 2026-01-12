@@ -64,21 +64,31 @@ Explanation: ${mcq.explanation || 'N/A'}
 
 Available subjects: Medicine, Surgery, Pediatrics, Gynae
 
-Analyze this MCQ and determine if it contains multiple questions mixed together.
+Analyze this MCQ for quality issues and provide improvement suggestions.
 
 Provide a JSON response with:
 1. "isMixed": boolean - Does this contain multiple distinct questions?
-2. "isComplete": boolean - Is the question(s) complete and understandable without additional context/images?
-3. "correctSubject": string - The most appropriate subject from the list above
-4. "confidence": number - Your confidence (0-100)
-5. "flagReason": string - If incomplete/mixed, explain in ONE sentence (max 80 chars)
-6. "remarks": string - Additional observations in ONE sentence (max 80 chars)
-7. "splitQuestions": array (ONLY if isMixed=true) - Array of separate questions with:
+2. "isIncomplete": boolean - Is the question incomplete/requires images/external context to be understood?
+3. "needsImprovement": boolean - Does the question need grammar fixes, missing options, or subject correction?
+4. "correctSubject": string - The most appropriate subject from the list above
+5. "improvedQuestion": string - Corrected question text (fix grammar, clarity - do NOT rewrite completely)
+6. "improvedOptions": object - All 4 options (A, B, C, D). Add missing options if needed, fix existing ones
+7. "confidence": number - Your confidence (0-100)
+8. "flagReason": string - If incomplete/mixed/needs improvement, explain in ONE sentence (max 80 chars)
+9. "remarks": string - Additional observations in ONE sentence (max 80 chars)
+10. "splitQuestions": array (ONLY if isMixed=true) - Array of separate questions with:
    - "question": string
    - "options": object with keys A, B, C, D
    - "correctAnswer": string (A, B, C, or D)
    - "explanation": string
    - "subject": string
+
+Guidelines:
+- Mark "isIncomplete" ONLY if question requires images/diagrams/context not provided
+- Mark "needsImprovement" if: wrong subject, grammar errors, missing options (less than 4), or unclear wording
+- For "improvedQuestion": Fix grammar and clarity but keep the original meaning
+- For "improvedOptions": Ensure all 4 options (A-D) exist. If missing, add appropriate distractors
+- Do NOT completely rewrite questions - only improve them
 
 MCQ to analyze:
 ${mcqText}
@@ -131,9 +141,9 @@ Respond ONLY with valid JSON, no markdown formatting.`;
       return NextResponse.json({ error: 'Failed to parse AI response' }, { status: 500 });
     }
 
-    const shouldFlag = !aiResponse.isComplete || 
+    const shouldFlag = aiResponse.isIncomplete || 
                       aiResponse.isMixed ||
-                      (aiResponse.correctSubject !== mcq.subject && aiResponse.confidence > 70);
+                      aiResponse.needsImprovement;
 
     const updateDoc: any = {
       ai_reviewed: true,
@@ -149,14 +159,16 @@ Respond ONLY with valid JSON, no markdown formatting.`;
         updateDoc.aiSuggestedAction = 'SPLIT';
         updateDoc.aiSplitQuestions = aiResponse.splitQuestions;
         updateDoc.aiRemarks = aiResponse.remarks;
-      } else if (!aiResponse.isComplete) {
-        updateDoc.flagReason = aiResponse.flagReason || 'Question appears incomplete';
+      } else if (aiResponse.isIncomplete) {
+        updateDoc.flagReason = aiResponse.flagReason || 'Question requires images/context';
         updateDoc.aiSuggestedAction = 'DELETE';
         updateDoc.aiRemarks = aiResponse.remarks;
-      } else {
-        updateDoc.flagReason = 'Subject classification mismatch';
-        updateDoc.aiSuggestedSubject = aiResponse.correctSubject;
+      } else if (aiResponse.needsImprovement) {
+        updateDoc.flagReason = aiResponse.flagReason || 'Question needs improvement';
         updateDoc.aiSuggestedAction = 'EDIT';
+        updateDoc.aiSuggestedSubject = aiResponse.correctSubject;
+        updateDoc.aiSuggestedQuestion = aiResponse.improvedQuestion;
+        updateDoc.aiSuggestedOptions = aiResponse.improvedOptions;
         updateDoc.aiRemarks = aiResponse.remarks;
       }
     } else {
@@ -165,6 +177,8 @@ Respond ONLY with valid JSON, no markdown formatting.`;
       // Clear previous AI suggestions if no longer flagged
       updateDoc.aiSuggestedAction = null;
       updateDoc.aiSuggestedSubject = null;
+      updateDoc.aiSuggestedQuestion = null;
+      updateDoc.aiSuggestedOptions = null;
       updateDoc.aiSplitQuestions = null;
       updateDoc.flagReason = null;
     }

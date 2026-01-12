@@ -38,6 +38,8 @@ interface FlaggedMCQ {
   options: { [key: string]: string };
   correctAnswer: string;
   aiSuggestedSubject?: string;
+  aiSuggestedQuestion?: string;
+  aiSuggestedOptions?: { [key: string]: string };
   aiRemarks?: string;
   aiSuggestedAction?: 'EDIT' | 'DELETE' | 'SPLIT';
   flagReason?: string;
@@ -71,7 +73,6 @@ export default function AIOperationsPage() {
 
   useEffect(() => {
     fetchStats();
-    fetchLogs();
     
     // Refresh stats every 90 seconds when on scan tab and not paused
     const interval = setInterval(() => {
@@ -96,6 +97,11 @@ export default function AIOperationsPage() {
       const data = await response.json();
       if (response.ok) {
         setStats(data);
+        // Also update logs from the combined response
+        if (data.logs) {
+          setLogs(data.logs);
+          setLogSummary(data.logSummary || { deleted: 0, subjectChanged: 0, resolved: 0, split: 0, total: 0 });
+        }
       }
     } catch (error) {
       console.error('Error fetching AI stats:', error);
@@ -105,16 +111,8 @@ export default function AIOperationsPage() {
   };
 
   const fetchLogs = async () => {
-    try {
-      const response = await fetch('/api/admin/ai/logs');
-      const data = await response.json();
-      if (response.ok) {
-        setLogs(data.logs || []);
-        setLogSummary(data.summary || { deleted: 0, subjectChanged: 0, resolved: 0, split: 0, total: 0 });
-      }
-    } catch (error) {
-      console.error('Error fetching AI logs:', error);
-    }
+    // This function is kept for backward compatibility but now does nothing
+    // since logs are fetched with stats
   };
 
   const fetchFlaggedMCQs = async () => {
@@ -153,7 +151,6 @@ export default function AIOperationsPage() {
         setModalType('success');
         setModalMessage(`Successfully scanned ${data.scanned} MCQs. ${data.flagged} flagged for review.`);
         setShowModal(true);
-        fetchLogs();
         
         // Resume timer after successful scan
         setStatsTimerPaused(false);
@@ -178,21 +175,38 @@ export default function AIOperationsPage() {
     }
   };
 
-  const handleAcceptSubjectChange = async (mcqId: string, newSubject: string) => {
+  const handleAcceptEditChanges = async (mcq: FlaggedMCQ) => {
     try {
-      setProcessingMCQ(mcqId);
+      setProcessingMCQ(mcq._id);
+      
+      const updates: any = { flagged: false };
+      
+      // Apply all suggested changes
+      if (mcq.aiSuggestedSubject && mcq.aiSuggestedSubject !== mcq.subject) {
+        updates.subject = mcq.aiSuggestedSubject;
+      }
+      if (mcq.aiSuggestedQuestion && mcq.aiSuggestedQuestion !== mcq.question) {
+        updates.question = mcq.aiSuggestedQuestion;
+      }
+      if (mcq.aiSuggestedOptions) {
+        // Convert object to array format for storage
+        updates.options = ['A', 'B', 'C', 'D'].map(key => mcq.aiSuggestedOptions?.[key] || '').filter(opt => opt);
+      }
+      
       const response = await fetch('/api/admin/ai/update', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mcqId, updates: { subject: newSubject, flagged: false } }),
+        body: JSON.stringify({ mcqId: mcq._id, updates }),
       });
 
       if (response.ok) {
-        fetchFlaggedMCQs();
-        fetchStats();
+        // Remove from local list
+        setFlaggedMCQs(prev => prev.filter(m => m._id !== mcq._id));
+        // Update local count
+        setStats(prev => ({ ...prev, flagged: Math.max(0, prev.flagged - 1) }));
       }
     } catch (error) {
-      console.error('Error updating subject:', error);
+      console.error('Error accepting edit changes:', error);
     } finally {
       setProcessingMCQ(null);
     }
@@ -212,8 +226,10 @@ export default function AIOperationsPage() {
       });
 
       if (response.ok) {
-        fetchFlaggedMCQs();
-        fetchStats();
+        // Remove from local list
+        setFlaggedMCQs(prev => prev.filter(m => m._id !== mcqId));
+        // Update local count
+        setStats(prev => ({ ...prev, flagged: Math.max(0, prev.flagged - 1) }));
       }
     } catch (error) {
       console.error('Error resolving flag:', error);
@@ -227,23 +243,48 @@ export default function AIOperationsPage() {
     
     try {
       setProcessingMCQ(mcq._id);
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 30000);
+
       const response = await fetch('/api/admin/ai/split', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({ 
           originalMcqId: mcq._id,
           splitQuestions: mcq.aiSplitQuestions
         }),
       });
 
+      clearTimeout(timeoutId);
+
+      let data: any = null;
+      try {
+        data = await response.json();
+      } catch {
+        data = null;
+      }
+
       if (response.ok) {
         setSplitPreviewMCQ(null);
-        fetchFlaggedMCQs();
-        fetchStats();
-        fetchLogs();
+        // Remove from local list
+        setFlaggedMCQs(prev => prev.filter(m => m._id !== mcq._id));
+        // Update local count
+        setStats(prev => ({ ...prev, flagged: Math.max(0, prev.flagged - 1) }));
+      } else {
+        setModalType('error');
+        setModalMessage(data?.error || 'Failed to split MCQ');
+        setShowModal(true);
       }
     } catch (error) {
       console.error('Error splitting MCQ:', error);
+      setModalType('error');
+      setModalMessage(
+        error instanceof DOMException && error.name === 'AbortError'
+          ? 'Split timed out. Please try again.'
+          : 'An error occurred while splitting'
+      );
+      setShowModal(true);
     } finally {
       setProcessingMCQ(null);
     }
@@ -263,37 +304,44 @@ export default function AIOperationsPage() {
   };
 
   const handleBulkAcceptEdits = async () => {
-    const editMCQs = flaggedMCQs.filter(mcq => 
-      mcq.aiSuggestedAction === 'EDIT' && 
-      mcq.aiSuggestedSubject && 
-      mcq.aiSuggestedSubject !== mcq.subject
-    );
+    const editMCQs = flaggedMCQs.filter(mcq => mcq.aiSuggestedAction === 'EDIT');
     
     if (editMCQs.length === 0) return;
     
     try {
       setLoadingContent(true);
       
-      // Process all edit changes
-      await Promise.all(
-        editMCQs.map(mcq => 
-          fetch('/api/admin/ai/update', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ 
-              mcqId: mcq._id, 
-              updates: { subject: mcq.aiSuggestedSubject, flagged: false } 
-            }),
-          })
-        )
-      );
-      
-      // Refresh data
-      await fetchFlaggedMCQs();
-      await fetchStats();
-      await fetchLogs();
+      // Single API call to backend
+      const response = await fetch('/api/admin/ai/bulk-accept-edits', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          mcqIds: editMCQs.map(mcq => mcq._id) 
+        }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setModalType('success');
+        setModalMessage(data.message || `Updated ${data.updated} MCQs`);
+        setShowModal(true);
+        // Remove all EDIT MCQs from local list
+        const editMCQIds = new Set(editMCQs.map(m => m._id));
+        setFlaggedMCQs(prev => prev.filter(m => !editMCQIds.has(m._id)));
+        // Update local count
+        setStats(prev => ({ ...prev, flagged: Math.max(0, prev.flagged - editMCQs.length) }));
+      } else {
+        const data = await response.json();
+        setModalType('error');
+        setModalMessage(data.error || 'Failed to accept edits');
+        setShowModal(true);
+      }
+
     } catch (error) {
       console.error('Error bulk accepting edits:', error);
+      setModalType('error');
+      setModalMessage('An error occurred while accepting edits');
+      setShowModal(true);
     } finally {
       setLoadingContent(false);
     }
@@ -323,7 +371,6 @@ export default function AIOperationsPage() {
         
         // Update stats
         fetchStats();
-        fetchLogs();
       }
     } catch (error) {
       console.error('Error rescanning MCQ:', error);
@@ -483,11 +530,7 @@ export default function AIOperationsPage() {
             <div className="mb-6">
               <div className="flex items-center justify-between mb-2">
                 <h2 className="text-xl font-bold text-gray-900">Flagged MCQs ({stats.flagged})</h2>
-                {flaggedMCQs.filter(mcq => 
-                  mcq.aiSuggestedAction === 'EDIT' && 
-                  mcq.aiSuggestedSubject && 
-                  mcq.aiSuggestedSubject !== mcq.subject
-                ).length > 0 && (
+                {flaggedMCQs.filter(mcq => mcq.aiSuggestedAction === 'EDIT').length > 0 && (
                   <button
                     onClick={handleBulkAcceptEdits}
                     disabled={loadingContent}
@@ -501,11 +544,7 @@ export default function AIOperationsPage() {
                     ) : (
                       <>
                         <CheckCircle className="w-4 h-4" />
-                        Accept All Edits ({flaggedMCQs.filter(mcq => 
-                          mcq.aiSuggestedAction === 'EDIT' && 
-                          mcq.aiSuggestedSubject && 
-                          mcq.aiSuggestedSubject !== mcq.subject
-                        ).length})
+                        Accept All Edits ({flaggedMCQs.filter(mcq => mcq.aiSuggestedAction === 'EDIT').length})
                       </>
                     )}
                   </button>
@@ -615,6 +654,81 @@ export default function AIOperationsPage() {
                             </div>
                           </div>
                         )}
+
+                        {/* Question Improvement Suggestion */}
+                        {mcq.aiSuggestedQuestion && mcq.aiSuggestedQuestion !== mcq.question && (
+                          <div className="bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 mb-2">
+                            <p className="text-[10px] font-semibold text-emerald-900 uppercase tracking-wide mb-2">Improved Question</p>
+                            <div className="space-y-2">
+                              <div>
+                                <p className="text-[9px] font-medium text-gray-500 mb-0.5">Current:</p>
+                                <p className="text-xs text-gray-700 leading-relaxed line-through opacity-70">{mcq.question}</p>
+                              </div>
+                              <div>
+                                <p className="text-[9px] font-medium text-emerald-700 mb-0.5">Suggested:</p>
+                                <p className="text-xs text-emerald-900 font-medium leading-relaxed">{mcq.aiSuggestedQuestion}</p>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Options Improvement Suggestion */}
+                        {mcq.aiSuggestedOptions && (
+                          <div className="bg-teal-50 border border-teal-200 rounded-lg px-3 py-2 mb-2">
+                            <p className="text-[10px] font-semibold text-teal-900 uppercase tracking-wide mb-2">Improved Options</p>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                              <div>
+                                <p className="text-[9px] font-medium text-gray-500 mb-1">Current:</p>
+                                <div className="space-y-1">
+                                  {['A', 'B', 'C', 'D'].map((key) => 
+                                    mcq.options[key] ? (
+                                      <div key={key} className="flex items-start gap-1.5">
+                                        <span className={`text-[10px] font-semibold px-1 py-0.5 rounded flex-shrink-0 ${
+                                          key === mcq.correctAnswer
+                                            ? 'bg-green-500 text-white ring-2 ring-green-600'
+                                            : 'bg-gray-200 text-gray-700'
+                                        }`}>
+                                          {key}
+                                        </span>
+                                        <span className={`text-[10px] ${
+                                          key === mcq.correctAnswer ? 'text-gray-900 font-medium' : 'text-gray-700'
+                                        } line-through opacity-70`}>{mcq.options[key]}</span>
+                                      </div>
+                                    ) : (
+                                      <div key={key} className="flex items-start gap-1.5">
+                                        <span className="text-[10px] font-semibold px-1 py-0.5 bg-red-100 text-red-700 rounded flex-shrink-0">
+                                          {key}
+                                        </span>
+                                        <span className="text-[10px] text-red-600 italic">Missing</span>
+                                      </div>
+                                    )
+                                  )}
+                                </div>
+                              </div>
+                              <div>
+                                <p className="text-[9px] font-medium text-teal-700 mb-1">Suggested:</p>
+                                <div className="space-y-1">
+                                  {['A', 'B', 'C', 'D'].map((key) => 
+                                    mcq.aiSuggestedOptions?.[key] ? (
+                                      <div key={key} className="flex items-start gap-1.5">
+                                        <span className={`text-[10px] font-semibold px-1 py-0.5 rounded flex-shrink-0 ${
+                                          key === mcq.correctAnswer
+                                            ? 'bg-green-500 text-white ring-2 ring-green-600'
+                                            : 'bg-teal-600 text-white'
+                                        }`}>
+                                          {key}
+                                        </span>
+                                        <span className={`text-[10px] font-medium ${
+                                          key === mcq.correctAnswer ? 'text-green-900' : 'text-teal-900'
+                                        }`}>{mcq.aiSuggestedOptions[key]}</span>
+                                      </div>
+                                    ) : null
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        )}
                       </div>
 
                       {/* Right Column - Flag Reason & Actions */}
@@ -656,8 +770,8 @@ export default function AIOperationsPage() {
                               onClick={() => {
                                 if (mcq.aiSuggestedAction === 'DELETE') {
                                   handleResolveFlag(mcq._id, 'delete');
-                                } else if (mcq.aiSuggestedSubject && mcq.aiSuggestedSubject !== mcq.subject) {
-                                  handleAcceptSubjectChange(mcq._id, mcq.aiSuggestedSubject);
+                                } else if (mcq.aiSuggestedAction === 'EDIT') {
+                                  handleAcceptEditChanges(mcq);
                                 } else {
                                   handleResolveFlag(mcq._id, 'keep');
                                 }

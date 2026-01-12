@@ -5,6 +5,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import ConditionalFooter from "@/components/ConditionalFooter";
 import { ClerkProvider } from "@clerk/nextjs";
+import { ExamStatsProvider } from "@/contexts/ExamStatsContext";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -67,9 +68,11 @@ export default function RootLayout({
           />
           
           <Navbar />
-          <main className="flex-grow pt-16">
-            {children}
-          </main>
+          <ExamStatsProvider>
+            <main className="flex-grow pt-16">
+              {children}
+            </main>
+          </ExamStatsProvider>
           <ConditionalFooter />
         </body>
       </html>

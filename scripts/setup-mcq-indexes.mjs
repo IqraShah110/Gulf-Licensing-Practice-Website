@@ -49,10 +49,33 @@ async function setupIndexes() {
     );
     console.log('✓ Created unique index on id');
 
+    // Create indexes for ai_ops_logs collection
+    const logsCollection = db.collection('ai_ops_logs');
+    
+    console.log('Creating index on timestamp for logs...');
+    await logsCollection.createIndex(
+      { timestamp: -1 },
+      { name: 'timestamp_desc' }
+    );
+    console.log('✓ Created index on timestamp');
+
+    console.log('Creating index on action for logs aggregation...');
+    await logsCollection.createIndex(
+      { action: 1 },
+      { name: 'action_asc' }
+    );
+    console.log('✓ Created index on action');
+
     // List all indexes
     console.log('\nAll indexes:');
     const indexes = await mcqsCollection.listIndexes().toArray();
     indexes.forEach(index => {
+      console.log(`  - ${index.name}: ${JSON.stringify(index.key)}`);
+    });
+
+    const logIndexes = await logsCollection.listIndexes().toArray();
+    console.log('\nLogs indexes:');
+    logIndexes.forEach(index => {
       console.log(`  - ${index.name}: ${JSON.stringify(index.key)}`);
     });
 

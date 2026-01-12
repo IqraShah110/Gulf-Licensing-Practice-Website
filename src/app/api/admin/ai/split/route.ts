@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDatabase } from '@/lib/mongodb';
 import { ObjectId } from 'mongodb';
+import { generateMCQHash } from '@/lib/mcq-utils';
 
 // Admin verification function
 async function verifyAdmin(request: NextRequest) {
@@ -48,30 +49,56 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Original MCQ not found' }, { status: 404 });
     }
 
-    // Generate unique IDs for new MCQs
-    const existingMCQs = await mcqsCollection.find({}, { projection: { id: 1 } }).toArray();
-    const existingIds = new Set(existingMCQs.map((mcq: any) => mcq.id));
-    
-    let maxId = Math.max(...Array.from(existingIds as Set<number>));
-    
-    // Prepare new MCQs
-    const newMCQs = splitQuestions.map((q: any) => {
-      maxId++;
-      while (existingIds.has(maxId)) {
-        maxId++;
+    // Determine the current max numeric ID safely (handles string IDs too)
+    const maxIdAgg = await mcqsCollection
+      .aggregate([
+        {
+          $project: {
+            idNum: {
+              $convert: {
+                input: '$id',
+                to: 'int',
+                onError: null,
+                onNull: null,
+              },
+            },
+          },
+        },
+        { $group: { _id: null, maxId: { $max: '$idNum' } } },
+      ])
+      .toArray();
+
+    const maxIdFromDb = maxIdAgg?.[0]?.maxId;
+    const baseId = typeof maxIdFromDb === 'number' && Number.isFinite(maxIdFromDb) ? maxIdFromDb : 0;
+
+    // Prepare new MCQs (store in DB format: options array + correctOption index)
+    const letters = ['A', 'B', 'C', 'D'] as const;
+    const newMCQs = splitQuestions.map((q: any, idx: number) => {
+      const question = typeof q?.question === 'string' ? q.question.trim() : '';
+      const subject = typeof q?.subject === 'string' ? q.subject.trim() : '';
+      const explanation = typeof q?.explanation === 'string' ? q.explanation.trim() : '';
+      const correctAnswer = typeof q?.correctAnswer === 'string' ? q.correctAnswer.trim() : '';
+
+      const optionsArray = letters.map((key) => String(q?.options?.[key] ?? '').trim());
+      const correctOptionIndex = letters.indexOf(correctAnswer as any);
+
+      if (!question || !subject || correctOptionIndex === -1 || optionsArray.some((o) => !o)) {
+        throw new Error('Invalid split question payload');
       }
-      existingIds.add(maxId);
+
+      const hash = generateMCQHash(question, optionsArray);
 
       return {
-        id: maxId,
-        question: q.question,
-        options: q.options,
-        correctAnswer: q.correctAnswer,
-        explanation: q.explanation,
-        subject: q.subject,
+        id: baseId + idx + 1,
+        question,
+        options: optionsArray,
+        correctOption: correctOptionIndex,
+        explanation,
+        subject,
         examYear: originalMCQ.examYear,
         examMonth: originalMCQ.examMonth,
         appearances: originalMCQ.appearances || [],
+        hash,
         ai_reviewed: true,
         ai_review_date: new Date(),
         flagged: false,
@@ -105,6 +132,8 @@ export async function POST(request: NextRequest) {
 
   } catch (error) {
     console.error('Error splitting MCQ:', error);
-    return NextResponse.json({ error: 'Failed to split MCQ' }, { status: 500 });
+    const message = error instanceof Error ? error.message : 'Failed to split MCQ';
+    const status = message === 'Invalid split question payload' ? 400 : 500;
+    return NextResponse.json({ error: message }, { status });
   }
 }

@@ -52,12 +52,45 @@ export async function GET() {
       flagged: true
     });
 
+    // Get logs data
+    const logsCollection = db.collection('ai_ops_logs');
+    
+    // Get recent logs (last 100)
+    const logs = await logsCollection
+      .find({})
+      .sort({ timestamp: -1 })
+      .limit(100)
+      .toArray();
+
+    // Get summary stats
+    const logStats = await logsCollection.aggregate([
+      {
+        $group: {
+          _id: '$action',
+          count: { $sum: 1 }
+        }
+      }
+    ]).toArray();
+
+    const logSummary = logStats.reduce((acc, stat) => {
+      acc[stat._id] = stat.count;
+      return acc;
+    }, {} as Record<string, number>);
+
     return NextResponse.json({
       total,
       aiReviewed,
       humanReviewed,
       notReviewed,
-      flagged
+      flagged,
+      logs,
+      logSummary: {
+        deleted: logSummary.delete || 0,
+        subjectChanged: logSummary.subject_change || 0,
+        resolved: logSummary.resolve_flag || 0,
+        split: logSummary.split || 0,
+        total: logs.length
+      }
     });
 
   } catch (error) {

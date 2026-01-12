@@ -55,6 +55,7 @@ export async function POST(request: NextRequest) {
 
     const bulkOps = [];
     const logs = [];
+    const seenHashes = new Set<string>();
 
     for (const mcq of mcqs) {
       const updates: any = {
@@ -98,7 +99,26 @@ export async function POST(request: NextRequest) {
       if (updates.question || updates.options) {
         const finalQuestion = updates.question || mcq.question;
         const finalOptions = updates.options || mcq.options;
-        updates.hash = generateMCQHash(finalQuestion, finalOptions);
+        const newHash = generateMCQHash(finalQuestion, finalOptions);
+        
+        // Check if this hash already exists in the database or in current batch
+        if (seenHashes.has(newHash)) {
+          console.warn(`Skipping MCQ ${mcq.id} - duplicate hash detected: ${newHash}`);
+          continue;
+        }
+        
+        const existingWithHash = await mcqsCollection.findOne({ 
+          hash: newHash,
+          _id: { $ne: mcq._id } 
+        });
+        
+        if (existingWithHash) {
+          console.warn(`Skipping MCQ ${mcq.id} - hash collision with existing MCQ ${existingWithHash.id}`);
+          continue;
+        }
+        
+        updates.hash = newHash;
+        seenHashes.add(newHash);
       }
 
       // Clear AI suggestion fields
@@ -130,7 +150,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (bulkOps.length > 0) {
-      await mcqsCollection.bulkWrite(bulkOps);
+      await mcqsCollection.bulkWrite(bulkOps, { ordered: false });
     }
 
     if (logs.length > 0) {
@@ -140,7 +160,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       updated: bulkOps.length,
-      message: `Successfully updated ${bulkOps.length} MCQs`,
+      skipped: mcqs.length - bulkOps.length,
+      message: `Successfully updated ${bulkOps.length} MCQs${mcqs.length - bulkOps.length > 0 ? `, skipped ${mcqs.length - bulkOps.length} due to hash collisions` : ''}`,
     });
   } catch (error) {
     console.error('Error bulk accepting edits:', error);

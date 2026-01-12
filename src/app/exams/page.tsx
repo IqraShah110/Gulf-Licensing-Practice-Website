@@ -193,64 +193,64 @@ export default function ExamsPage() {
       <div className="max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 py-8 sm:py-12 md:py-16">
         <div className="text-center mb-8 sm:mb-12 md:mb-16">
           <div className="inline-block px-3 py-1 sm:px-4 sm:py-1.5 bg-blue-50 text-blue-700 rounded-full text-xs sm:text-sm font-medium mb-4 sm:mb-6">
-            Gulf Medical Licensing
+            Choose Your Practice Mode
           </div>
           <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-2 sm:mb-3 md:mb-4 tracking-tight">
-            Practice Exams
+            Start Practicing Now
           </h1>
           <p className="text-sm sm:text-base md:text-lg lg:text-xl text-gray-600 max-w-2xl mx-auto">
-            Choose your study mode and start practicing
+            Select how you want to study - by exam date, subject, or take a full mock test
           </p>
         </div>
 
         <div className="grid md:grid-cols-3 gap-3 sm:gap-5 md:gap-8">
           {/* Exam-wise */}
-          <button onClick={() => setExamModalOpen(true)} className="group bg-gradient-to-br from-gray-50 to-white border-2 border-gray-200 rounded-xl sm:rounded-2xl p-4 sm:p-6 md:p-8 hover:border-blue-400 hover:shadow-xl transition-all text-left">
-            <div className="mb-3 sm:mb-4 md:mb-6">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 bg-blue-600 rounded-lg sm:rounded-xl flex items-center justify-center mb-2 sm:mb-3 md:mb-4">
+          <button onClick={() => setExamModalOpen(true)} className="group bg-gradient-to-br from-gray-50 to-white border-2 border-gray-200 rounded-xl sm:rounded-2xl p-4 sm:p-6 md:p-8 hover:border-blue-400 hover:shadow-xl transition-all text-left flex flex-col h-full">
+            <div className="flex-grow">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 bg-blue-600 rounded-lg sm:rounded-xl flex items-center justify-center mb-3 sm:mb-4">
                 <Calendar className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-white" />
               </div>
-              <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900 mb-1 sm:mb-2">Exam-wise</h3>
+              <h3 className="text-base sm:text-lg md:text-xl font-bold text-gray-900 mb-2 sm:mb-3">Practice by Month</h3>
               <p className="text-gray-600 text-xs sm:text-sm leading-relaxed">
-                Browse questions organized by exam date. Perfect for targeted practice.
+                Full exams by month. All subjects included.
               </p>
             </div>
-            <div className="flex items-center text-blue-600 font-semibold text-xs sm:text-sm group-hover:gap-2 transition-all">
-              <span>Browse exams</span>
+            <div className="flex items-center text-blue-600 font-semibold text-xs sm:text-sm group-hover:gap-2 transition-all mt-4 sm:mt-6">
+              <span>Select exam date</span>
               <svg className="w-3 h-3 sm:w-4 sm:h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
             </div>
           </button>
 
           {/* Subject-wise */}
-          <button onClick={() => setSubjectModalOpen(true)} className="group bg-gradient-to-br from-gray-50 to-white border-2 border-gray-200 rounded-xl sm:rounded-2xl p-4 sm:p-6 md:p-8 hover:border-purple-400 hover:shadow-xl transition-all text-left">
-            <div className="mb-3 sm:mb-4 md:mb-6">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 bg-purple-600 rounded-lg sm:rounded-xl flex items-center justify-center mb-2 sm:mb-3 md:mb-4">
+          <button onClick={() => setSubjectModalOpen(true)} className="group bg-gradient-to-br from-gray-50 to-white border-2 border-gray-200 rounded-xl sm:rounded-2xl p-4 sm:p-6 md:p-8 hover:border-purple-400 hover:shadow-xl transition-all text-left flex flex-col h-full">
+            <div className="flex-grow">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 bg-purple-600 rounded-lg sm:rounded-xl flex items-center justify-center mb-3 sm:mb-4">
                 <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-white" />
               </div>
-              <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900 mb-1 sm:mb-2">Subject-wise</h3>
+              <h3 className="text-base sm:text-lg md:text-xl font-bold text-gray-900 mb-2 sm:mb-3">Practice by Subject</h3>
               <p className="text-gray-600 text-xs sm:text-sm leading-relaxed">
-                Focus on specific subjects. Build expertise one topic at a time.
+                Filter questions by one subject only.
               </p>
             </div>
-            <div className="flex items-center text-purple-600 font-semibold text-xs sm:text-sm group-hover:gap-2 transition-all">
-              <span>Choose subject</span>
+            <div className="flex items-center text-purple-600 font-semibold text-xs sm:text-sm group-hover:gap-2 transition-all mt-4 sm:mt-6">
+              <span>Select subject</span>
               <svg className="w-3 h-3 sm:w-4 sm:h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
             </div>
           </button>
 
           {/* Mock Test */}
-          <button onClick={() => setMockModalOpen(true)} className="group bg-gradient-to-br from-gray-50 to-white border-2 border-gray-200 rounded-xl sm:rounded-2xl p-4 sm:p-6 md:p-8 hover:border-green-400 hover:shadow-xl transition-all text-left">
-            <div className="mb-3 sm:mb-4 md:mb-6">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 bg-green-600 rounded-lg sm:rounded-xl flex items-center justify-center mb-2 sm:mb-3 md:mb-4">
+          <button onClick={() => setMockModalOpen(true)} className="group bg-gradient-to-br from-gray-50 to-white border-2 border-gray-200 rounded-xl sm:rounded-2xl p-4 sm:p-6 md:p-8 hover:border-green-400 hover:shadow-xl transition-all text-left flex flex-col h-full">
+            <div className="flex-grow">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 bg-green-600 rounded-lg sm:rounded-xl flex items-center justify-center mb-3 sm:mb-4">
                 <ClipboardCheck className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-white" />
               </div>
-              <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900 mb-1 sm:mb-2">Mock Test</h3>
+              <h3 className="text-base sm:text-lg md:text-xl font-bold text-gray-900 mb-2 sm:mb-3">Full Mock Test</h3>
               <p className="text-gray-600 text-xs sm:text-sm leading-relaxed">
-                Full-length exam simulation. Test yourself under real conditions.
+                210 questions, 4 hours. Complete exam simulation.
               </p>
             </div>
-            <div className="flex items-center text-green-600 font-semibold text-xs sm:text-sm group-hover:gap-2 transition-all">
-              <span>View pattern</span>
+            <div className="flex items-center text-green-600 font-semibold text-xs sm:text-sm group-hover:gap-2 transition-all mt-4 sm:mt-6">
+              <span>Take mock test</span>
               <svg className="w-3 h-3 sm:w-4 sm:h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
             </div>
           </button>
@@ -312,8 +312,8 @@ export default function ExamsPage() {
             <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[85vh] flex flex-col">
               <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center flex-shrink-0">
                 <div>
-                  <h2 className="text-xl font-bold text-gray-900">Choose Exam</h2>
-                  <p className="text-sm text-gray-500 mt-1">Select an exam to start practicing</p>
+                  <h2 className="text-xl font-bold text-gray-900">Select Exam by Date</h2>
+                  <p className="text-sm text-gray-500 mt-1">Choose a month to practice questions from that exam</p>
                 </div>
                 <button onClick={() => {
                   setExamModalOpen(false);
@@ -409,8 +409,8 @@ export default function ExamsPage() {
           <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full">
             <div className="px-5 py-4 border-b border-gray-100 flex justify-between items-center">
               <div>
-                <h2 className="text-lg font-bold text-gray-900">Choose Subject</h2>
-                <p className="text-xs text-gray-500 mt-0.5">Practice by subject area</p>
+                <h2 className="text-lg font-bold text-gray-900">Select Your Subject</h2>
+                <p className="text-xs text-gray-500 mt-0.5">Practice all questions from one subject</p>
               </div>
               <button onClick={() => setSubjectModalOpen(false)} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
                 <X className="w-5 h-5" />
@@ -463,8 +463,8 @@ export default function ExamsPage() {
             {/* Header */}
             <div className="px-4 py-3 border-b border-gray-100 flex justify-between items-center">
               <div>
-                <h2 className="text-base font-bold text-gray-900">Mock Test</h2>
-                <p className="text-xs text-gray-500 mt-0.5">Full exam simulation</p>
+                <h2 className="text-base font-bold text-gray-900">Full Mock Test</h2>
+                <p className="text-xs text-gray-500 mt-0.5">210 questions • 4 hours</p>
               </div>
               <button onClick={() => setMockModalOpen(false)} className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors">
                 <X className="w-4 h-4" />

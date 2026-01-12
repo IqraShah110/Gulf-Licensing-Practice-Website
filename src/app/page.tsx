@@ -10,26 +10,69 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-white">
       {/* Hero Section */}
-      <section className="max-w-5xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-12 sm:py-16 md:py-20 lg:py-28">
-        <div className="text-center mb-10 sm:mb-12 md:mb-16">
-          <div className="inline-block px-3 sm:px-4 py-1 sm:py-1.5 bg-blue-50 text-blue-700 rounded-full text-xs sm:text-sm font-medium mb-4 sm:mb-6 md:mb-8">
-            Based on Real Past Papers
+      <section className="max-w-6xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-12 sm:py-16 md:py-20">
+        <div className="text-center mb-8 sm:mb-10 md:mb-12">
+          <div className="inline-block px-3 sm:px-4 py-1 sm:py-1.5 bg-blue-50 text-blue-700 rounded-full text-xs sm:text-sm font-medium mb-4 sm:mb-6">
+            Based on Real Past Papers • 100% Free Forever
           </div>
           <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-3 sm:mb-4 md:mb-6 tracking-tight leading-tight">
-            Master Your Medical
+            Prepare for Gulf Medical
             <br />
             <span className="text-blue-600">License Exams</span>
           </h1>
-          <p className="text-base sm:text-lg md:text-xl text-gray-600 max-w-2xl mx-auto mb-6 sm:mb-8 md:mb-10 px-4">
-            Practice 5000+ questions from actual Gulf Medical License past papers. Track your progress and ace your exams.
+          <p className="text-base sm:text-lg md:text-xl text-gray-600 max-w-3xl mx-auto mb-8 sm:mb-10 px-4">
+            Practice with 5000+ questions from actual past papers. We help you prepare for:
           </p>
+          
+          {/* Exam Badges - Inline */}
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-8 sm:mb-10 px-4 max-w-4xl mx-auto">
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-blue-50 to-blue-100 border-2 border-blue-200 rounded-lg sm:rounded-xl">
+              <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600 flex-shrink-0" />
+              <span className="font-bold text-gray-900 text-xs sm:text-sm">SMLE</span>
+              <span className="text-gray-600 text-xs hidden sm:inline">(SCFHS)</span>
+            </div>
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-purple-50 to-purple-100 border-2 border-purple-200 rounded-lg sm:rounded-xl">
+              <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-600 flex-shrink-0" />
+              <span className="font-bold text-gray-900 text-xs sm:text-sm">DHA</span>
+              <span className="text-gray-600 text-xs hidden sm:inline">(Dubai)</span>
+            </div>
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-green-50 to-green-100 border-2 border-green-200 rounded-lg sm:rounded-xl">
+              <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-green-600 flex-shrink-0" />
+              <span className="font-bold text-gray-900 text-xs sm:text-sm">DOH</span>
+              <span className="text-gray-600 text-xs hidden sm:inline">(Abu Dhabi)</span>
+            </div>
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-orange-50 to-orange-100 border-2 border-orange-200 rounded-lg sm:rounded-xl">
+              <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-orange-600 flex-shrink-0" />
+              <span className="font-bold text-gray-900 text-xs sm:text-sm">MOH</span>
+              <span className="text-gray-600 text-xs hidden sm:inline">(UAE)</span>
+            </div>
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-red-50 to-red-100 border-2 border-red-200 rounded-lg sm:rounded-xl">
+              <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-red-600 flex-shrink-0" />
+              <span className="font-bold text-gray-900 text-xs sm:text-sm">QCHP</span>
+              <span className="text-gray-600 text-xs hidden sm:inline">(Qatar)</span>
+            </div>
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-teal-50 to-teal-100 border-2 border-teal-200 rounded-lg sm:rounded-xl">
+              <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-teal-600 flex-shrink-0" />
+              <span className="font-bold text-gray-900 text-xs sm:text-sm">OMSB</span>
+              <span className="text-gray-600 text-xs hidden sm:inline">(Oman)</span>
+            </div>
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-indigo-50 to-indigo-100 border-2 border-indigo-200 rounded-lg sm:rounded-xl">
+              <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-indigo-600 flex-shrink-0" />
+              <span className="font-bold text-gray-900 text-xs sm:text-sm">NHRA</span>
+              <span className="text-gray-600 text-xs hidden sm:inline">(Bahrain)</span>
+            </div>
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-cyan-50 to-cyan-100 border-2 border-cyan-200 rounded-lg sm:rounded-xl">
+              <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-600 flex-shrink-0" />
+              <span className="font-bold text-gray-900 text-xs sm:text-sm">Kuwait MOH</span>
+            </div>
+          </div>
           
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center px-4">
             <Link
               href="/exams"
-              className="group inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 sm:py-4 bg-blue-600 text-white rounded-lg sm:rounded-xl font-semibold hover:bg-blue-700 transition-all text-sm sm:text-base"
+              className="group inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 sm:py-4 bg-blue-600 text-white rounded-lg sm:rounded-xl font-semibold hover:bg-blue-700 transition-all text-sm sm:text-base shadow-lg shadow-blue-600/30"
             >
-              Start Practicing
+              Start Practicing Now
               <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform" />
             </Link>
             {!isSignedIn && (
@@ -37,29 +80,9 @@ export default function HomePage() {
                 href="/signup"
                 className="inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 sm:py-4 bg-white text-gray-900 rounded-lg sm:rounded-xl font-semibold hover:bg-gray-50 transition-all border-2 border-gray-200 text-sm sm:text-base"
               >
-                Sign Up (Optional)
+                Sign Up to Track Progress
               </Link>
             )}
-          </div>
-        </div>
-        
-        {/* Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 md:gap-6 mt-8 sm:mt-12 md:mt-16 px-4">
-          <div className="text-center bg-gray-50 rounded-xl p-3 sm:p-4">
-            <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-1 sm:mb-2">5000+</div>
-            <div className="text-xs sm:text-sm text-gray-600">Practice Questions</div>
-          </div>
-          <div className="text-center bg-gray-50 rounded-xl p-3 sm:p-4">
-            <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-1 sm:mb-2">4</div>
-            <div className="text-xs sm:text-sm text-gray-600">Core Subjects</div>
-          </div>
-          <div className="text-center bg-gray-50 rounded-xl p-3 sm:p-4">
-            <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-1 sm:mb-2">100%</div>
-            <div className="text-xs sm:text-sm text-gray-600">Free</div>
-          </div>
-          <div className="text-center bg-gray-50 rounded-xl p-3 sm:p-4">
-            <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-1 sm:mb-2">1000+</div>
-            <div className="text-xs sm:text-sm text-gray-600">Active Users</div>
           </div>
         </div>
       </section>
@@ -110,8 +133,108 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Features */}
+      {/* Exam Certifications */}
       <section className="py-12 sm:py-16 md:py-20">
+        <div className="max-w-5xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8">
+          <div className="text-center mb-8 sm:mb-10 md:mb-12">
+            <div className="inline-flex items-center gap-2 bg-green-50 px-4 py-1.5 rounded-full mb-4 sm:mb-6">
+              <CheckCircle2 className="w-4 h-4 text-green-600" />
+              <span className="text-sm font-medium text-green-700">Comprehensive Exam Preparation</span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-3 sm:mb-4">
+              Gulf Medical License Exams We Cover
+            </h2>
+            <p className="text-sm sm:text-base md:text-lg text-gray-600 max-w-3xl mx-auto px-4">
+              GulfMedExam helps you prepare for all major Gulf medical licensing examinations with questions from actual past papers
+            </p>
+          </div>
+          
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            <div className="bg-white rounded-xl border-2 border-gray-200 p-5 sm:p-6 hover:border-blue-300 hover:shadow-lg transition-all">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                  <CheckCircle2 className="w-5 h-5 text-blue-600" />
+                </div>
+                <h3 className="font-bold text-gray-900 text-base sm:text-lg">SMLE</h3>
+              </div>
+              <p className="text-sm text-gray-600">Saudi Medical Licensing Exam (SCFHS)</p>
+            </div>
+            
+            <div className="bg-white rounded-xl border-2 border-gray-200 p-5 sm:p-6 hover:border-blue-300 hover:shadow-lg transition-all">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                  <CheckCircle2 className="w-5 h-5 text-purple-600" />
+                </div>
+                <h3 className="font-bold text-gray-900 text-base sm:text-lg">DHA</h3>
+              </div>
+              <p className="text-sm text-gray-600">Dubai Health Authority (Prometric)</p>
+            </div>
+            
+            <div className="bg-white rounded-xl border-2 border-gray-200 p-5 sm:p-6 hover:border-blue-300 hover:shadow-lg transition-all">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                  <CheckCircle2 className="w-5 h-5 text-green-600" />
+                </div>
+                <h3 className="font-bold text-gray-900 text-base sm:text-lg">DOH</h3>
+              </div>
+              <p className="text-sm text-gray-600">Department of Health (Prometric)</p>
+            </div>
+            
+            <div className="bg-white rounded-xl border-2 border-gray-200 p-5 sm:p-6 hover:border-blue-300 hover:shadow-lg transition-all">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                  <CheckCircle2 className="w-5 h-5 text-orange-600" />
+                </div>
+                <h3 className="font-bold text-gray-900 text-base sm:text-lg">MOH</h3>
+              </div>
+              <p className="text-sm text-gray-600">Ministry of Health (Prometric)</p>
+            </div>
+            
+            <div className="bg-white rounded-xl border-2 border-gray-200 p-5 sm:p-6 hover:border-blue-300 hover:shadow-lg transition-all">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                  <CheckCircle2 className="w-5 h-5 text-red-600" />
+                </div>
+                <h3 className="font-bold text-gray-900 text-base sm:text-lg">QCHP</h3>
+              </div>
+              <p className="text-sm text-gray-600">Qatar Council for Healthcare Practitioners</p>
+            </div>
+            
+            <div className="bg-white rounded-xl border-2 border-gray-200 p-5 sm:p-6 hover:border-blue-300 hover:shadow-lg transition-all">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-10 h-10 bg-teal-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                  <CheckCircle2 className="w-5 h-5 text-teal-600" />
+                </div>
+                <h3 className="font-bold text-gray-900 text-base sm:text-lg">OMSB</h3>
+              </div>
+              <p className="text-sm text-gray-600">Oman Medical Specialty Board (Prometric)</p>
+            </div>
+            
+            <div className="bg-white rounded-xl border-2 border-gray-200 p-5 sm:p-6 hover:border-blue-300 hover:shadow-lg transition-all">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                  <CheckCircle2 className="w-5 h-5 text-indigo-600" />
+                </div>
+                <h3 className="font-bold text-gray-900 text-base sm:text-lg">NHRA</h3>
+              </div>
+              <p className="text-sm text-gray-600">National Health Regulatory Authority (Prometric)</p>
+            </div>
+            
+            <div className="bg-white rounded-xl border-2 border-gray-200 p-5 sm:p-6 hover:border-blue-300 hover:shadow-lg transition-all">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-10 h-10 bg-cyan-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                  <CheckCircle2 className="w-5 h-5 text-cyan-600" />
+                </div>
+                <h3 className="font-bold text-gray-900 text-base sm:text-lg">Kuwait MOH</h3>
+              </div>
+              <p className="text-sm text-gray-600">Kuwait Ministry of Health</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Features */}
+      <section className="bg-gray-50 py-12 sm:py-16 md:py-20">
         <div className="max-w-5xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8">
           <div className="grid md:grid-cols-2 gap-8 sm:gap-10 md:gap-12 items-center">
             <div>

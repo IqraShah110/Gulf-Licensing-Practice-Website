@@ -6,6 +6,7 @@ import Navbar from "@/components/Navbar";
 import ConditionalFooter from "@/components/ConditionalFooter";
 import { ClerkProvider } from "@clerk/nextjs";
 import { ExamStatsProvider } from "@/contexts/ExamStatsContext";
+import { Analytics } from "@vercel/analytics/next"
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -74,6 +75,7 @@ export default function RootLayout({
             </main>
           </ExamStatsProvider>
           <ConditionalFooter />
+          <Analytics />
         </body>
       </html>
     </ClerkProvider>

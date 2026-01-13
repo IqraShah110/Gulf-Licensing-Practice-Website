@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { BookOpen, Target, Clock, Trophy, CheckCircle2, ArrowRight, Brain, Activity, TrendingUp, Calendar, ClipboardCheck } from 'lucide-react';
 import { useUser } from '@clerk/nextjs';
 import { useExamStats } from '@/contexts/ExamStatsContext';
@@ -10,6 +11,29 @@ import SubjectModal from '@/components/SubjectModal';
 import MockTestModal from '@/components/MockTestModal';
 
 const MOCK_TEST_STORAGE_KEY = 'gulfmedexams_mock_test';
+
+const subjectHighlights = [
+  {
+    title: 'Medicine',
+    subtitle: 'Master high-yield internal medicine questions and clinical scenarios.',
+    image: '/images/medicine.webp',
+  },
+  {
+    title: 'Surgery',
+    subtitle: 'Practice surgical procedures and post-operative complication cases.',
+    image: '/images/Surgery.webp',
+  },
+  {
+    title: 'Pediatrics',
+    subtitle: 'Prepare for growth milestones, emergencies, and vaccine questions.',
+    image: '/images/Pediatrics.webp',
+  },
+  {
+    title: 'Gynae',
+    subtitle: 'Excel in obstetrics, gynecology, and high-yield OB/GYN topics.',
+    image: '/images/Gynae.webp',
+  },
+];
 
 export default function HomePage() {
   const { isSignedIn } = useUser();
@@ -145,6 +169,54 @@ export default function HomePage() {
                 Sign Up to Track Progress
               </Link>
             )}
+          </div>
+        </div>
+      </section>
+
+      {/* Subject Visuals */}
+      <section className="bg-gradient-to-b from-gray-50 to-white py-12 md:py-14">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-8">
+            <h2 className="text-2xl md:text-3xl font-bold text-gray-900 tracking-tight mb-2">
+              Master the Core Subjects
+            </h2>
+            <p className="text-sm md:text-base text-gray-600 max-w-2xl mx-auto">
+              Practice with real exam questions from every major specialty
+            </p>
+          </div>
+
+          <div className="grid gap-3 md:gap-4 md:grid-cols-2 max-w-4xl mx-auto">
+            {subjectHighlights.map((subject) => (
+              <button
+                key={subject.title}
+                type="button"
+                onClick={() => setSubjectModalOpen(true)}
+                className="group relative overflow-hidden rounded-lg border border-gray-200 shadow-sm hover:shadow-lg hover:border-gray-300 transition-all duration-300 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+              >
+                <div className="relative aspect-[5/2] w-full">
+                  <Image
+                    src={subject.image}
+                    alt={`${subject.title} exam preparation`}
+                    fill
+                    className="object-cover brightness-95 group-hover:scale-105 transition-transform duration-500"
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    priority={subject.title === 'Medicine'}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent" />
+                </div>
+
+                <div className="absolute inset-0 flex flex-col justify-end p-4 md:p-5 text-left">
+                  <div className="space-y-1 text-white">
+                    <h3 className="text-xl md:text-2xl font-bold tracking-tight" style={{ textShadow: '0 2px 10px rgba(0,0,0,0.9)' }}>
+                      {subject.title}
+                    </h3>
+                    <p className="text-xs md:text-sm leading-relaxed text-white/95" style={{ textShadow: '0 1px 4px rgba(0,0,0,0.8)' }}>
+                      {subject.subtitle}
+                    </p>
+                  </div>
+                </div>
+              </button>
+            ))}
           </div>
         </div>
       </section>

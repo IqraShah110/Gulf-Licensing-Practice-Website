@@ -8,6 +8,8 @@ import { useExamStats } from '@/contexts/ExamStatsContext';
 import ExamModal from '@/components/ExamModal';
 import SubjectModal from '@/components/SubjectModal';
 import MockTestModal from '@/components/MockTestModal';
+import ExamDetailsModal from '@/components/ExamDetailsModal';
+import { examData, ExamInfo } from '@/lib/exam-data';
 
 const MOCK_TEST_STORAGE_KEY = 'gulfmedexams_mock_test';
 
@@ -19,9 +21,11 @@ export default function HomePage() {
   const [mockModalOpen, setMockModalOpen] = useState(false);
   const [mockTestInProgress, setMockTestInProgress] = useState(false);
   const [mockTestTimeRemaining, setMockTestTimeRemaining] = useState(0);
+  const [selectedExam, setSelectedExam] = useState<ExamInfo | null>(null);
+  const [examDetailsModalOpen, setExamDetailsModalOpen] = useState(false);
 
   useEffect(() => {
-    if (examModalOpen || subjectModalOpen || mockModalOpen) {
+    if (examModalOpen || subjectModalOpen || mockModalOpen || examDetailsModalOpen) {
       const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
       document.body.style.overflow = 'hidden';
       document.body.style.paddingRight = `${scrollbarWidth}px`;
@@ -33,7 +37,7 @@ export default function HomePage() {
       document.body.style.overflow = '';
       document.body.style.paddingRight = '';
     };
-  }, [examModalOpen, subjectModalOpen, mockModalOpen]);
+  }, [examModalOpen, subjectModalOpen, mockModalOpen, examDetailsModalOpen]);
 
   useEffect(() => {
     if (mockModalOpen) {
@@ -63,6 +67,13 @@ export default function HomePage() {
     }
   };
 
+  const openExamDetails = (acronym: string) => {
+    const exam = examData.find((e) => e.acronym === acronym);
+    if (!exam) return;
+    setSelectedExam(exam);
+    setExamDetailsModalOpen(true);
+  };
+
   const handleStartNewMockTest = () => {
     localStorage.removeItem(MOCK_TEST_STORAGE_KEY);
     setMockTestInProgress(false);
@@ -88,45 +99,77 @@ export default function HomePage() {
           
           {/* Exam Badges - Inline */}
           <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-8 sm:mb-10 px-4 max-w-4xl mx-auto">
-            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-blue-50 to-blue-100 border-2 border-blue-200 rounded-lg sm:rounded-xl">
+            <button
+              type="button"
+              onClick={() => openExamDetails('SMLE')}
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-blue-50 to-blue-100 border-2 border-blue-200 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2"
+            >
               <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600 flex-shrink-0" />
               <span className="font-bold text-gray-900 text-xs sm:text-sm">SMLE</span>
               <span className="text-gray-600 text-xs hidden sm:inline">(SCFHS)</span>
-            </div>
-            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-purple-50 to-purple-100 border-2 border-purple-200 rounded-lg sm:rounded-xl">
+            </button>
+            <button
+              type="button"
+              onClick={() => openExamDetails('DHA')}
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-purple-50 to-purple-100 border-2 border-purple-200 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-400 focus:ring-offset-2"
+            >
               <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-600 flex-shrink-0" />
               <span className="font-bold text-gray-900 text-xs sm:text-sm">DHA</span>
               <span className="text-gray-600 text-xs hidden sm:inline">(Dubai)</span>
-            </div>
-            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-green-50 to-green-100 border-2 border-green-200 rounded-lg sm:rounded-xl">
+            </button>
+            <button
+              type="button"
+              onClick={() => openExamDetails('DOH')}
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-green-50 to-green-100 border-2 border-green-200 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-green-400 focus:ring-offset-2"
+            >
               <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-green-600 flex-shrink-0" />
               <span className="font-bold text-gray-900 text-xs sm:text-sm">DOH</span>
               <span className="text-gray-600 text-xs hidden sm:inline">(Abu Dhabi)</span>
-            </div>
-            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-orange-50 to-orange-100 border-2 border-orange-200 rounded-lg sm:rounded-xl">
+            </button>
+            <button
+              type="button"
+              onClick={() => openExamDetails('MOH')}
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-orange-50 to-orange-100 border-2 border-orange-200 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-400 focus:ring-offset-2"
+            >
               <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-orange-600 flex-shrink-0" />
               <span className="font-bold text-gray-900 text-xs sm:text-sm">MOH</span>
               <span className="text-gray-600 text-xs hidden sm:inline">(UAE)</span>
-            </div>
-            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-red-50 to-red-100 border-2 border-red-200 rounded-lg sm:rounded-xl">
+            </button>
+            <button
+              type="button"
+              onClick={() => openExamDetails('QCHP')}
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-red-50 to-red-100 border-2 border-red-200 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-red-400 focus:ring-offset-2"
+            >
               <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-red-600 flex-shrink-0" />
               <span className="font-bold text-gray-900 text-xs sm:text-sm">QCHP</span>
               <span className="text-gray-600 text-xs hidden sm:inline">(Qatar)</span>
-            </div>
-            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-teal-50 to-teal-100 border-2 border-teal-200 rounded-lg sm:rounded-xl">
+            </button>
+            <button
+              type="button"
+              onClick={() => openExamDetails('OMSB')}
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-teal-50 to-teal-100 border-2 border-teal-200 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-400 focus:ring-offset-2"
+            >
               <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-teal-600 flex-shrink-0" />
               <span className="font-bold text-gray-900 text-xs sm:text-sm">OMSB</span>
               <span className="text-gray-600 text-xs hidden sm:inline">(Oman)</span>
-            </div>
-            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-indigo-50 to-indigo-100 border-2 border-indigo-200 rounded-lg sm:rounded-xl">
+            </button>
+            <button
+              type="button"
+              onClick={() => openExamDetails('NHRA')}
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-indigo-50 to-indigo-100 border-2 border-indigo-200 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2"
+            >
               <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-indigo-600 flex-shrink-0" />
               <span className="font-bold text-gray-900 text-xs sm:text-sm">NHRA</span>
               <span className="text-gray-600 text-xs hidden sm:inline">(Bahrain)</span>
-            </div>
-            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-cyan-50 to-cyan-100 border-2 border-cyan-200 rounded-lg sm:rounded-xl">
+            </button>
+            <button
+              type="button"
+              onClick={() => openExamDetails('Kuwait MOH')}
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-cyan-50 to-cyan-100 border-2 border-cyan-200 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2"
+            >
               <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-600 flex-shrink-0" />
               <span className="font-bold text-gray-900 text-xs sm:text-sm">Kuwait MOH</span>
-            </div>
+            </button>
           </div>
           
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center px-4">
@@ -233,85 +276,26 @@ export default function HomePage() {
           </div>
           
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-            <div className="bg-white rounded-xl border-2 border-gray-200 p-5 sm:p-6 hover:border-blue-300 hover:shadow-lg transition-all">
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <CheckCircle2 className="w-5 h-5 text-blue-600" />
+            {examData.map((exam) => (
+              <button
+                key={exam.id}
+                onClick={() => {
+                  setSelectedExam(exam);
+                  setExamDetailsModalOpen(true);
+                }}
+                className="bg-white rounded-xl border-2 border-gray-200 p-5 sm:p-6 hover:border-blue-300 hover:shadow-lg transition-all text-left w-full group"
+              >
+                <div className="flex items-center gap-3 mb-2">
+                  <div className={`w-10 h-10 ${exam.iconBgColor} rounded-lg flex items-center justify-center flex-shrink-0`}>
+                    <CheckCircle2 className={`w-5 h-5 ${exam.iconColor}`} />
+                  </div>
+                  <h3 className="font-bold text-gray-900 text-base sm:text-lg group-hover:text-blue-600 transition-colors">
+                    {exam.acronym}
+                  </h3>
                 </div>
-                <h3 className="font-bold text-gray-900 text-base sm:text-lg">SMLE</h3>
-              </div>
-              <p className="text-sm text-gray-600">Saudi Medical Licensing Exam (SCFHS)</p>
-            </div>
-            
-            <div className="bg-white rounded-xl border-2 border-gray-200 p-5 sm:p-6 hover:border-blue-300 hover:shadow-lg transition-all">
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <CheckCircle2 className="w-5 h-5 text-purple-600" />
-                </div>
-                <h3 className="font-bold text-gray-900 text-base sm:text-lg">DHA</h3>
-              </div>
-              <p className="text-sm text-gray-600">Dubai Health Authority (Prometric)</p>
-            </div>
-            
-            <div className="bg-white rounded-xl border-2 border-gray-200 p-5 sm:p-6 hover:border-blue-300 hover:shadow-lg transition-all">
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <CheckCircle2 className="w-5 h-5 text-green-600" />
-                </div>
-                <h3 className="font-bold text-gray-900 text-base sm:text-lg">DOH</h3>
-              </div>
-              <p className="text-sm text-gray-600">Department of Health (Prometric)</p>
-            </div>
-            
-            <div className="bg-white rounded-xl border-2 border-gray-200 p-5 sm:p-6 hover:border-blue-300 hover:shadow-lg transition-all">
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <CheckCircle2 className="w-5 h-5 text-orange-600" />
-                </div>
-                <h3 className="font-bold text-gray-900 text-base sm:text-lg">MOH</h3>
-              </div>
-              <p className="text-sm text-gray-600">Ministry of Health (Prometric)</p>
-            </div>
-            
-            <div className="bg-white rounded-xl border-2 border-gray-200 p-5 sm:p-6 hover:border-blue-300 hover:shadow-lg transition-all">
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <CheckCircle2 className="w-5 h-5 text-red-600" />
-                </div>
-                <h3 className="font-bold text-gray-900 text-base sm:text-lg">QCHP</h3>
-              </div>
-              <p className="text-sm text-gray-600">Qatar Council for Healthcare Practitioners</p>
-            </div>
-            
-            <div className="bg-white rounded-xl border-2 border-gray-200 p-5 sm:p-6 hover:border-blue-300 hover:shadow-lg transition-all">
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 bg-teal-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <CheckCircle2 className="w-5 h-5 text-teal-600" />
-                </div>
-                <h3 className="font-bold text-gray-900 text-base sm:text-lg">OMSB</h3>
-              </div>
-              <p className="text-sm text-gray-600">Oman Medical Specialty Board (Prometric)</p>
-            </div>
-            
-            <div className="bg-white rounded-xl border-2 border-gray-200 p-5 sm:p-6 hover:border-blue-300 hover:shadow-lg transition-all">
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <CheckCircle2 className="w-5 h-5 text-indigo-600" />
-                </div>
-                <h3 className="font-bold text-gray-900 text-base sm:text-lg">NHRA</h3>
-              </div>
-              <p className="text-sm text-gray-600">National Health Regulatory Authority (Prometric)</p>
-            </div>
-            
-            <div className="bg-white rounded-xl border-2 border-gray-200 p-5 sm:p-6 hover:border-blue-300 hover:shadow-lg transition-all">
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 bg-cyan-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <CheckCircle2 className="w-5 h-5 text-cyan-600" />
-                </div>
-                <h3 className="font-bold text-gray-900 text-base sm:text-lg">Kuwait MOH</h3>
-              </div>
-              <p className="text-sm text-gray-600">Kuwait Ministry of Health</p>
-            </div>
+                <p className="text-sm text-gray-600">{exam.fullName}</p>
+              </button>
+            ))}
           </div>
         </div>
       </section>
@@ -451,6 +435,15 @@ export default function HomePage() {
         mockTestInProgress={mockTestInProgress}
         mockTestTimeRemaining={mockTestTimeRemaining}
         onStartNewTest={handleStartNewMockTest}
+      />
+
+      <ExamDetailsModal
+        exam={selectedExam}
+        isOpen={examDetailsModalOpen}
+        onClose={() => {
+          setExamDetailsModalOpen(false);
+          setSelectedExam(null);
+        }}
       />
     </div>
   );

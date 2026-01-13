@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import clientPromise from '@/lib/mongodb';
 import { rateLimit, getClientIdentifier } from '@/lib/rate-limit';
-import { isSuspiciousUserAgent, isHeadlessBrowser, addRandomDelay } from '@/lib/bot-protection';
+import { isSuspiciousUserAgent, isHeadlessBrowser, addRandomDelay, shuffleArray } from '@/lib/bot-protection';
 
 export async function GET(request: Request) {
   try {
@@ -72,10 +72,15 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: 'Invalid parameters' }, { status: 400 });
     }
 
-    const mcqs = await db.collection('mcqs')
+    let mcqs = await db.collection('mcqs')
       .find(query)
       .sort({ _id: 1 })
       .toArray();
+
+    // For subject-wise practice, shuffle MCQs randomly to mix questions from different exam dates
+    if (type === 'subject') {
+      mcqs = shuffleArray(mcqs);
+    }
 
     // Check for duplicates (same question appearing in multiple exams)
     const mcqsWithDuplicates = await Promise.all(

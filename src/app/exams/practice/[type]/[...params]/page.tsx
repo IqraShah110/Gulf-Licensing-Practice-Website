@@ -377,12 +377,10 @@ export default function PracticePage() {
                     </div>
                   )}
                   {!isPracticeExam && currentMCQ.appearances && currentMCQ.appearances.length > 0 && (
-                    <div className="ml-0.5 sm:ml-1 flex gap-1">
-                      {currentMCQ.appearances.slice(0, 2).map((app, idx) => (
-                        <div key={idx} className="bg-gradient-to-r from-purple-500 to-purple-600 text-white px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-semibold">
-                          {MONTHS[app.month - 1].slice(0, 3)} {app.year}
-                        </div>
-                      ))}
+                    <div className="ml-0.5 sm:ml-1 bg-blue-50 border border-blue-200 text-blue-700 px-2 py-0.5 rounded-lg text-xs sm:text-sm font-bold inline-flex items-center">
+                      <span className="font-bold">Appeared in:</span> <span className="ml-1 font-semibold">{currentMCQ.appearances.map((app, idx) => 
+                        `${MONTHS[app.month - 1]} ${app.year}`
+                      ).join(', ')}</span>
                     </div>
                   )}
                 </div>

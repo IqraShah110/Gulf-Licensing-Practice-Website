@@ -96,8 +96,9 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-white">
       {/* Hero Section */}
-      <section className="max-w-6xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-12 sm:py-16 md:py-20">
-        <div className="text-center mb-8 sm:mb-10 md:mb-12">
+      <section className="h-screen flex items-center">
+        <div className="max-w-6xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8">
+          <div className="text-center mb-8 sm:mb-10 md:mb-12">
           <div className="inline-block px-3 sm:px-4 py-1 sm:py-1.5 bg-blue-50 text-blue-700 rounded-full text-xs sm:text-sm font-medium mb-4 sm:mb-6">
             Based on Real Past Papers • 100% Free Forever
           </div>
@@ -161,16 +162,16 @@ export default function HomePage() {
               Start Practicing Now
               <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform" />
             </Link>
-            {!isSignedIn && (
-              <Link
-                href="/signup"
-                className="inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 sm:py-4 bg-white text-gray-900 rounded-lg sm:rounded-xl font-semibold hover:bg-gray-50 transition-all border-2 border-gray-200 text-sm sm:text-base"
-              >
-                Sign Up to Track Progress
-              </Link>
-            )}
+            <Link
+              href="/signup"
+              className={`inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 sm:py-4 bg-white text-gray-900 rounded-lg sm:rounded-xl font-semibold hover:bg-gray-50 transition-all border-2 border-gray-200 text-sm sm:text-base ${isSignedIn ? 'invisible pointer-events-none' : ''}`}
+              aria-hidden={isSignedIn}
+            >
+              Sign Up to Track Progress
+            </Link>
           </div>
         </div>
+      </div>
       </section>
 
       {/* Subject Visuals */}
@@ -491,14 +492,13 @@ export default function HomePage() {
               Start Practicing Now
               <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform" />
             </Link>
-            {!isSignedIn && (
-              <Link
-                href="/signup"
-                className="inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 sm:py-4 bg-white/10 text-white rounded-lg sm:rounded-xl font-semibold hover:bg-white/20 transition-all border border-white/20 text-sm sm:text-base"
-              >
-                Sign Up to Save Progress
-              </Link>
-            )}
+            <Link
+              href="/signup"
+              className={`inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 sm:py-4 bg-white/10 text-white rounded-lg sm:rounded-xl font-semibold hover:bg-white/20 transition-all border border-white/20 text-sm sm:text-base ${isSignedIn ? 'invisible pointer-events-none' : ''}`}
+              aria-hidden={isSignedIn}
+            >
+              Sign Up to Save Progress
+            </Link>
           </div>
         </div>
       </section>

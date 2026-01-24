@@ -10,7 +10,7 @@ import MockTestModal from '@/components/MockTestModal';
 const MOCK_TEST_STORAGE_KEY = 'gulfmedexams_mock_test';
 
 export default function ExamsPage() {
-  const { stats, loading, progress } = useExamStats();
+  const { stats, loading, progress, fetchStats } = useExamStats();
   const [examModalOpen, setExamModalOpen] = useState(false);
   const [subjectModalOpen, setSubjectModalOpen] = useState(false);
   const [mockModalOpen, setMockModalOpen] = useState(false);
@@ -22,6 +22,13 @@ export default function ExamsPage() {
       checkMockTestProgress();
     }
   }, [mockModalOpen]);
+
+  // Refresh stats when modals open to show latest progress
+  useEffect(() => {
+    if (examModalOpen || subjectModalOpen) {
+      fetchStats(true); // Force refresh to get latest progress
+    }
+  }, [examModalOpen, subjectModalOpen]);
 
   const checkMockTestProgress = () => {
     const storedTestStr = localStorage.getItem(MOCK_TEST_STORAGE_KEY);

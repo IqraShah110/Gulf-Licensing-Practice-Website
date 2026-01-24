@@ -10,7 +10,7 @@ interface SubjectModalProps {
     subjects: Record<string, number>;
   } | null;
   progress: {
-    subjectProgress: Record<string, { answered: number; total: number }>;
+    subjectProgress: Record<string, { answered: number; total: number; completed: boolean }>;
   };
 }
 
@@ -33,7 +33,9 @@ export default function SubjectModal({ isOpen, onClose, stats, progress }: Subje
           <div className="grid grid-cols-1 gap-3">
             {Object.entries(stats.subjects).map(([subject, count], idx) => {
               const subjectKey = `subject_${subject}`;
-              const hasProgress = progress.subjectProgress[subjectKey]?.answered > 0;
+              const subjectProgress = progress.subjectProgress[subjectKey];
+              const hasProgress = subjectProgress?.answered > 0;
+              const isCompleted = subjectProgress?.completed || false;
               const colors = [
                 { gradient: 'from-purple-500 to-purple-600', border: 'border-gray-200', hover: 'hover:border-gray-300', badge: 'bg-purple-600' },
                 { gradient: 'from-green-500 to-green-600', border: 'border-gray-200', hover: 'hover:border-gray-300', badge: 'bg-green-600' },
@@ -54,7 +56,11 @@ export default function SubjectModal({ isOpen, onClose, stats, progress }: Subje
                       <div className="flex items-center gap-2 mb-0.5">
                         <h3 className="font-bold text-gray-900 text-base">{subject}</h3>
                         {hasProgress && (
-                          <span className="bg-green-600 text-white text-[9px] font-semibold px-1.5 py-0.5 rounded uppercase tracking-wide">In Progress</span>
+                          <span className={`text-white text-[9px] font-semibold px-1.5 py-0.5 rounded uppercase tracking-wide ${
+                            isCompleted ? 'bg-blue-600' : 'bg-green-600'
+                          }`}>
+                            {isCompleted ? 'Completed' : 'In Progress'}
+                          </span>
                         )}
                       </div>
                       <p className="text-xs text-gray-600">{count} questions</p>

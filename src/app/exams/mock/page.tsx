@@ -58,6 +58,42 @@ export default function MockTestPage() {
     };
   }, [isTestActive, timeRemaining, testCompleted]);
 
+  // Handle Enter key for next question
+  useEffect(() => {
+    const handleKeyPress = (e: KeyboardEvent) => {
+      // Only handle Enter key when test is active, not completed, and no modals are open
+      if (
+        e.key === 'Enter' &&
+        isTestActive &&
+        !testCompleted &&
+        !showEndConfirm &&
+        !showExplanationModal &&
+        selectedOption !== null // Only if question is answered
+      ) {
+        e.preventDefault();
+        if (currentIndex < mcqs.length - 1) {
+          setCurrentIndex(prev => prev + 1);
+          setSelectedOption(answers[currentIndex + 1] ?? null);
+          setShowExplanation(answers[currentIndex + 1] !== undefined);
+        } else {
+          // End test logic
+          setIsTestActive(false);
+          setTestCompleted(true);
+          setShowEndConfirm(false);
+          if (timerRef.current) {
+            clearInterval(timerRef.current);
+          }
+          localStorage.removeItem(MOCK_TEST_STORAGE_KEY);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyPress);
+    return () => {
+      window.removeEventListener('keydown', handleKeyPress);
+    };
+  }, [isTestActive, testCompleted, showEndConfirm, showExplanationModal, selectedOption, currentIndex, mcqs.length, answers]);
+
   const fetchMockTest = async () => {
     try {
       setLoading(true);

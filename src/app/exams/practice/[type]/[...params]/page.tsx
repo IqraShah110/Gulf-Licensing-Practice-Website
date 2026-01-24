@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, CheckCircle2, XCircle, ArrowRight, ArrowLeftIcon, RotateCcw, Home, RefreshCw, Repeat, X, Calendar, BookOpen, Lightbulb } from 'lucide-react';
 import Link from 'next/link';
 import { useUser } from '@clerk/nextjs';
+import { useExamStats } from '@/contexts/ExamStatsContext';
 
 interface MCQ {
   _id: string;
@@ -35,6 +36,7 @@ export default function PracticePage() {
   const params = useParams();
   const router = useRouter();
   const { isSignedIn } = useUser();
+  const { fetchStats } = useExamStats();
   const [loading, setLoading] = useState(true);
   const [mcqs, setMcqs] = useState<MCQ[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -104,15 +106,19 @@ export default function PracticePage() {
         }
 
         if (progressData) {
-          setCurrentIndex(progressData.currentIndex);
           setAnswers(progressData.answers);
           setScore(progressData.score);
           setCompleted(progressData.completed);
           
-          // Show continuation banner if there's progress
-          if (Object.keys(progressData.answers).length > 0) {
-            setIsContinuing(true);
-            setTimeout(() => setIsContinuing(false), 5000);
+          // If test is completed, don't set currentIndex (will show results screen)
+          // Otherwise, restore the current index
+          if (!progressData.completed) {
+            setCurrentIndex(progressData.currentIndex);
+            // Show continuation banner if there's progress
+            if (Object.keys(progressData.answers).length > 0) {
+              setIsContinuing(true);
+              setTimeout(() => setIsContinuing(false), 5000);
+            }
           }
         }
       }
@@ -161,6 +167,59 @@ export default function PracticePage() {
     }
   }, [answers, currentIndex, completed]);
 
+  // Handle Enter key for next question
+  useEffect(() => {
+    const handleKeyPress = (e: KeyboardEvent) => {
+      // Only handle Enter key when test is active, not completed, and no modals are open
+      if (
+        e.key === 'Enter' &&
+        !completed &&
+        !showExplanationModal &&
+        !showRepeatModal &&
+        !showResetConfirm &&
+        mcqs.length > 0 &&
+        currentIndex < mcqs.length &&
+        answers[mcqs[currentIndex]?._id] !== undefined // Only if question is answered
+      ) {
+        e.preventDefault();
+        if (currentIndex < mcqs.length - 1) {
+          setCurrentIndex(prev => prev + 1);
+          setShowExplanation(false);
+        } else {
+          setCompleted(true);
+          // Save progress with completed status immediately
+          const progressData = {
+            currentIndex,
+            answers,
+            score,
+            completed: true
+          };
+          localStorage.setItem(`gulfmedexams_${sessionKey}`, JSON.stringify(progressData));
+          if (isSignedIn) {
+            fetch('/api/exams/progress', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                sessionKey,
+                currentIndex,
+                answers,
+                score,
+                completed: true
+              })
+            }).catch(error => {
+              console.error('Error saving progress to server:', error);
+            });
+          }
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyPress);
+    return () => {
+      window.removeEventListener('keydown', handleKeyPress);
+    };
+  }, [completed, showExplanationModal, showRepeatModal, showResetConfirm, answers, currentIndex, mcqs, sessionKey, isSignedIn, score]);
+
   const handleAnswer = (optionIndex: number) => {
     const currentMCQ = mcqs[currentIndex];
     setAnswers(prev => ({ ...prev, [currentMCQ._id]: optionIndex }));
@@ -178,7 +237,29 @@ export default function PracticePage() {
       setShowExplanation(false);
     } else {
       setCompleted(true);
-      saveProgress();
+      // Save progress with completed status immediately
+      const progressData = {
+        currentIndex,
+        answers,
+        score,
+        completed: true
+      };
+      localStorage.setItem(`gulfmedexams_${sessionKey}`, JSON.stringify(progressData));
+      if (isSignedIn) {
+        fetch('/api/exams/progress', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sessionKey,
+            currentIndex,
+            answers,
+            score,
+            completed: true
+          })
+        }).catch(error => {
+          console.error('Error saving progress to server:', error);
+        });
+      }
     }
   };
 
@@ -190,13 +271,36 @@ export default function PracticePage() {
     }
   };
 
-  const handleRestart = () => {
+  const handleRestart = async () => {
+    // Clear localStorage
+    localStorage.removeItem(`gulfmedexams_${sessionKey}`);
+    
+    // Clear server progress if logged in
+    if (isSignedIn) {
+      try {
+        await fetch(`/api/exams/progress?sessionKey=${sessionKey}`, {
+          method: 'DELETE'
+        });
+      } catch (error) {
+        console.error('Error clearing server progress:', error);
+      }
+    }
+    
+    // Reset all state
     setCurrentIndex(0);
     setAnswers({});
     setScore(0);
     setCompleted(false);
     setShowExplanation(false);
-    saveProgress();
+    setShowExplanationModal(false);
+    
+    // Refresh stats context to update main selector screen
+    // This will remove "Completed" status and show "In Progress" when user starts answering
+    try {
+      await fetchStats(true); // Force refresh to update progress
+    } catch (error) {
+      console.error('Error refreshing stats:', error);
+    }
   };
 
   const handleResetProgress = async () => {

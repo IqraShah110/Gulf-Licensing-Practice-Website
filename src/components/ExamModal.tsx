@@ -16,7 +16,7 @@ interface ExamModalProps {
     examsByYear: Record<number, Array<{ month: number; count: number }>>;
   } | null;
   progress: {
-    examProgress: Record<string, { answered: number; total: number }>;
+    examProgress: Record<string, { answered: number; total: number; completed: boolean }>;
   };
 }
 
@@ -156,7 +156,9 @@ export default function ExamModal({ isOpen, onClose, stats, progress }: ExamModa
               <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
                 {sortedMonths.map(({ month, count }) => {
                   const examKey = `exam_${currentYear}_${month}`;
-                  const hasProgress = progress.examProgress[examKey]?.answered > 0;
+                  const examProgress = progress.examProgress[examKey];
+                  const hasProgress = examProgress?.answered > 0;
+                  const isCompleted = examProgress?.completed || false;
                   return (
                     <Link
                       key={month}
@@ -171,7 +173,11 @@ export default function ExamModal({ isOpen, onClose, stats, progress }: ExamModa
                       </div>
                       {hasProgress && (
                         <div className="mt-2">
-                          <span className="bg-green-600 text-white text-[8px] font-semibold px-1.5 py-0.5 rounded uppercase tracking-wide">In Progress</span>
+                          <span className={`text-white text-[8px] font-semibold px-1.5 py-0.5 rounded uppercase tracking-wide ${
+                            isCompleted ? 'bg-blue-600' : 'bg-green-600'
+                          }`}>
+                            {isCompleted ? 'Completed' : 'In Progress'}
+                          </span>
                         </div>
                       )}
                     </Link>

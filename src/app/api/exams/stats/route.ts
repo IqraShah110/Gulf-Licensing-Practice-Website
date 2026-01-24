@@ -79,23 +79,24 @@ export async function GET(request: NextRequest) {
     });
 
     // Pull in-progress sessions for this user (only if logged in)
-    const examProgress: Record<string, { answered: number; total: number }> = {};
-    const subjectProgress: Record<string, { answered: number; total: number }> = {};
+    const examProgress: Record<string, { answered: number; total: number; completed: boolean }> = {};
+    const subjectProgress: Record<string, { answered: number; total: number; completed: boolean }> = {};
 
     if (userId) {
       const progressCollection = db.collection('progress');
-      const progressDocs = await progressCollection.find({ userId }).project({ sessionKey: 1, answers: 1 }).toArray();
+      const progressDocs = await progressCollection.find({ userId }).project({ sessionKey: 1, answers: 1, completed: 1 }).toArray();
 
       progressDocs.forEach(doc => {
         const key: string | undefined = (doc as any).sessionKey;
         if (!key) return;
         const answered = Object.keys((doc as any).answers || {}).length;
         if (answered === 0) return;
+        const completed = (doc as any).completed || false;
 
         if (key.startsWith('exam_')) {
-          examProgress[key] = { answered, total: 0 };
+          examProgress[key] = { answered, total: 0, completed };
         } else if (key.startsWith('subject_')) {
-          subjectProgress[key] = { answered, total: 0 };
+          subjectProgress[key] = { answered, total: 0, completed };
         }
       });
     }

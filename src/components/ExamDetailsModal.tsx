@@ -32,11 +32,15 @@ function extractKeyInfo(exam: ExamInfo) {
   const hoursMatch =
     structure.match(/\*\*~?(\d+)\s*(?:hours?|hrs?)\*\*/i) ||
     structure.match(/~?(\d+)\s*(?:hours?|hrs?)/i);
-  const passMatch = exam.passingCriteria.match(/\*\*(\d+)%\*\*/i) || exam.passingCriteria.match(/(\d+)%/i);
+  // Extract minutes (e.g., "170-180 minutes" or "**170-180 minutes**")
+  const minutesMatch = structure.match(/\*\*(\d+(?:-\d+)?)\s*minutes?\*\*/i) || 
+                       structure.match(/(\d+(?:-\d+)?)\s*minutes?/i);
+  const passMatch = exam.passingCriteria ? (exam.passingCriteria.match(/\*\*(\d+)%\*\*/i) || exam.passingCriteria.match(/(\d+)%/i)) : null;
   
   return {
     mcqs: mcqsMatch ? mcqsMatch[1] : null,
     hours: hoursMatch ? hoursMatch[1] : null,
+    minutes: minutesMatch ? minutesMatch[1] : null,
     passRate: passMatch ? passMatch[1] : null,
     isComputerBased: structure.toLowerCase().includes('computer'),
     isPrometric: structure.toLowerCase().includes('prometric')
@@ -110,7 +114,7 @@ export default function ExamDetailsModal({ exam, isOpen, onClose }: ExamDetailsM
         {/* Content */}
         <div className="px-6 py-6 bg-gradient-to-b from-gray-50/50 to-white">
           {/* Key Info Highlight Cards */}
-          {(keyInfo.mcqs || keyInfo.hours || keyInfo.passRate) && (
+          {(keyInfo.mcqs || keyInfo.hours || keyInfo.minutes || keyInfo.passRate) && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
               {keyInfo.mcqs && (
                 <div className="bg-white rounded-xl p-4 border-2 border-blue-200 shadow-sm hover:shadow-md transition-all">
@@ -121,13 +125,15 @@ export default function ExamDetailsModal({ exam, isOpen, onClose }: ExamDetailsM
                   <div className="text-2xl font-extrabold text-blue-600">{keyInfo.mcqs}</div>
                 </div>
               )}
-              {keyInfo.hours && (
+              {(keyInfo.hours || keyInfo.minutes) && (
                 <div className="bg-white rounded-xl p-4 border-2 border-blue-200 shadow-sm hover:shadow-md transition-all">
                   <div className="flex items-center gap-2 mb-1">
                     <Clock className="w-4 h-4 text-blue-600" />
                     <span className="text-xs font-semibold text-gray-600 uppercase">Duration</span>
                   </div>
-                  <div className="text-2xl font-extrabold text-blue-600">{keyInfo.hours}h</div>
+                  <div className="text-2xl font-extrabold text-blue-600">
+                    {keyInfo.hours ? `${keyInfo.hours}h` : keyInfo.minutes ? `${keyInfo.minutes} min` : ''}
+                  </div>
                 </div>
               )}
               {keyInfo.passRate && (
@@ -145,7 +151,7 @@ export default function ExamDetailsModal({ exam, isOpen, onClose }: ExamDetailsM
                     <BookOpen className="w-4 h-4 text-blue-600" />
                     <span className="text-xs font-semibold text-gray-600 uppercase">Format</span>
                   </div>
-                  <div className="text-sm font-bold text-blue-600">Computer</div>
+                  <div className="text-sm font-bold text-blue-600">Computer-based Exam</div>
                 </div>
               )}
             </div>
@@ -162,7 +168,16 @@ export default function ExamDetailsModal({ exam, isOpen, onClose }: ExamDetailsM
             {/* Eligibility */}
             <div className="bg-white rounded-xl p-5 border-2 border-gray-200 shadow-sm hover:shadow-md transition-all">
               <h3 className="text-base font-bold text-gray-900 mb-2">Eligibility</h3>
-              <p className="text-sm text-gray-700 leading-relaxed">{exam.eligibility}</p>
+              <ul className="space-y-2 text-sm text-gray-700">
+                {exam.eligibility.split('\n').map((item, index) => (
+                  item.trim() && (
+                    <li key={index} className="flex items-start gap-2">
+                      <span className="text-blue-600 font-bold mt-0.5">•</span>
+                      <span>{item.replace(/^•\s*/, '')}</span>
+                    </li>
+                  )
+                ))}
+              </ul>
             </div>
 
             {/* Exam Structure */}
@@ -181,10 +196,14 @@ export default function ExamDetailsModal({ exam, isOpen, onClose }: ExamDetailsM
                     <span><strong className="text-blue-600">{keyInfo.mcqs} MCQs</strong> covering all major medical specialties</span>
                   </li>
                 )}
-                {keyInfo.hours && (
+                {(keyInfo.hours || keyInfo.minutes) && (
                   <li className="flex items-start gap-2">
                     <span className="text-blue-600 font-bold mt-0.5">•</span>
-                    <span><strong className="text-blue-600">{keyInfo.hours}-hour</strong> duration</span>
+                    <span>
+                      <strong className="text-blue-600">
+                        {keyInfo.hours ? `${keyInfo.hours}-hour` : keyInfo.minutes ? `${keyInfo.minutes}-minute` : ''}
+                      </strong> duration
+                    </span>
                   </li>
                 )}
                 {keyInfo.isPrometric && (
@@ -193,23 +212,6 @@ export default function ExamDetailsModal({ exam, isOpen, onClose }: ExamDetailsM
                     <span>Conducted via Prometric testing centers</span>
                   </li>
                 )}
-              </ul>
-            </div>
-
-            {/* Passing Criteria */}
-            <div className="bg-white rounded-xl p-5 border-2 border-gray-200 shadow-sm hover:shadow-md transition-all">
-              <h3 className="text-base font-bold text-gray-900 mb-2">Passing Criteria</h3>
-              <ul className="space-y-2 text-sm text-gray-700">
-                {keyInfo.passRate && (
-                  <li className="flex items-start gap-2">
-                    <span className="text-blue-600 font-bold mt-0.5">•</span>
-                    <span>Minimum passing score of <strong className="text-blue-600">{keyInfo.passRate}%</strong></span>
-                  </li>
-                )}
-                <li className="flex items-start gap-2">
-                  <span className="text-blue-600 font-bold mt-0.5">•</span>
-                  <span>Results are available immediately after completion</span>
-                </li>
               </ul>
             </div>
 

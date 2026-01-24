@@ -15,14 +15,14 @@ interface ExamStats {
 }
 
 interface ProgressStatus {
-  examProgress: Record<string, { answered: number; total: number }>;
-  subjectProgress: Record<string, { answered: number; total: number }>;
+  examProgress: Record<string, { answered: number; total: number; completed: boolean }>;
+  subjectProgress: Record<string, { answered: number; total: number; completed: boolean }>;
 }
 
 interface ExamStatsContextType {
   stats: ExamStats | null;
   loading: boolean;
-  fetchStats: () => Promise<void>;
+  fetchStats: (force?: boolean) => Promise<void>;
   progress: ProgressStatus;
 }
 
@@ -33,9 +33,9 @@ export function ExamStatsProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [progress, setProgress] = useState<ProgressStatus>({ examProgress: {}, subjectProgress: {} });
 
-  const fetchStats = async () => {
-    // Don't refetch if we already have data
-    if (stats && !loading) {
+  const fetchStats = async (force: boolean = false) => {
+    // Don't refetch if we already have data (unless forced)
+    if (!force && stats && !loading) {
       return;
     }
 
@@ -69,11 +69,40 @@ export function ExamStatsProvider({ children }: { children: ReactNode }) {
                   const answered = Object.keys(progressData.answers).length;
                   if (answered > 0) {
                     const sessionKey = key.replace('gulfmedexams_', '');
+                    const completed = progressData.completed || false;
                     
                     if (sessionKey.startsWith('exam_')) {
-                      combinedProgress.examProgress[sessionKey] = { answered, total: 0 };
+                      // Merge: use localStorage if server doesn't have it, or if localStorage shows completed
+                      const existing = combinedProgress.examProgress[sessionKey];
+                      if (!existing || completed) {
+                        combinedProgress.examProgress[sessionKey] = { 
+                          answered, 
+                          total: existing?.total || 0, 
+                          completed 
+                        };
+                      } else if (existing && !existing.completed) {
+                        // Update answered count if localStorage has more
+                        combinedProgress.examProgress[sessionKey] = {
+                          ...existing,
+                          answered: Math.max(existing.answered, answered)
+                        };
+                      }
                     } else if (sessionKey.startsWith('subject_')) {
-                      combinedProgress.subjectProgress[sessionKey] = { answered, total: 0 };
+                      // Merge: use localStorage if server doesn't have it, or if localStorage shows completed
+                      const existing = combinedProgress.subjectProgress[sessionKey];
+                      if (!existing || completed) {
+                        combinedProgress.subjectProgress[sessionKey] = { 
+                          answered, 
+                          total: existing?.total || 0, 
+                          completed 
+                        };
+                      } else if (existing && !existing.completed) {
+                        // Update answered count if localStorage has more
+                        combinedProgress.subjectProgress[sessionKey] = {
+                          ...existing,
+                          answered: Math.max(existing.answered, answered)
+                        };
+                      }
                     }
                   }
                 }
